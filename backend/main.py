@@ -52,6 +52,62 @@ SO_LAN_SAI_TOI_DA = int(os.environ.get("SO_LAN_SAI_TOI_DA", "8"))
 KHOA_DANG_NHAP_PHUT = int(os.environ.get("KHOA_DANG_NHAP_PHUT", "15"))
 
 
+def tu_khoi_tao():
+    """Tao tai khoan quan tri va nap hoc lieu khi CSDL con hoan toan rong.
+
+    Vi sao can: goi mien phi cua Render khong cho mo Shell, nen khong co
+    cach nao chay tay seed.py mot lan sau khi trien khai. Khong co buoc
+    nay thi may chu chay dung nhung khong ai dang nhap duoc va khong co
+    mot cau hoi nao - coi nhu khong dung duoc.
+
+    Ba rang buoc de khong bao gio dam vao du lieu that:
+      1. Chi chay khi bang nguoi dung RONG. Da co mot tai khoan la thoi
+         ngay, nen khoi dong lai bao nhieu lan cung khong ghi de gi.
+      2. Khong co ADMIN_MAT_KHAU tu 10 ky tu thi KHONG tao gi ca. Tha de
+         nguoi trien khai thay loi con hon tu dat mot mat khau mac dinh
+         tren mot trang web cong khai.
+      3. Hong thi chi in canh bao, khong chan may chu khoi dong.
+    """
+    db = SessionLocal()
+    try:
+        if db.query(NguoiDung).first():
+            return                      # da co du lieu, khong dong vao
+
+        mat_khau = os.environ.get("ADMIN_MAT_KHAU", "").strip()
+        ten = os.environ.get("ADMIN_TEN_DANG_NHAP", "admin").strip() or "admin"
+        if len(mat_khau) < 10:
+            print("\n" + "!" * 68)
+            print("!  CSDL dang rong ma chua dat ADMIN_MAT_KHAU (toi thieu 10")
+            print("!  ky tu), nen he thong KHONG tao tai khoan quan tri nao.")
+            print("!  Dat bien do trong muc Environment roi trien khai lai.")
+            print("!" * 68 + "\n")
+            return
+
+        muoi = tao_muoi()
+        db.add(NguoiDung(ten_dang_nhap=ten, ho_ten="Quản trị hệ thống",
+                         mat_khau_hash=bam_mat_khau(mat_khau, muoi),
+                         muoi=muoi, vai_tro="admin", cho_kich_hoat=False))
+        db.commit()
+        print(f"[khoi tao] Da tao tai khoan quan tri: {ten}")
+    except Exception as loi:
+        db.rollback()
+        print(f"[khoi tao] Khong tao duoc tai khoan quan tri: {loi}")
+        return
+    finally:
+        db.close()
+
+    # Nap hoc lieu tu noi_dung.json. Ham nap() tu bo qua nhung gi da co
+    # nen goi lai nhieu lan khong sinh ban sao.
+    try:
+        import noi_dung
+        noi_dung.nap()
+    except Exception as loi:
+        print(f"[khoi tao] Khong nap duoc noi_dung.json: {loi}")
+
+
+tu_khoi_tao()
+
+
 def canh_bao_mat_khau_mac_dinh():
     """Keu to neu he thong chay that ma van con tai khoan mat khau mac dinh.
 
