@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------
+#  KHONG BAO GIO DAY NHUNG THU NAY LEN GITHUB
+# ---------------------------------------------------------------
+
+# Khoa API. Day la dong quan trong nhat trong tep nay: .env chua khoa
+# Gemini that, day len kho cong khai la trong vai phut se co bot quet
+# duoc va dung het han muc, hoac bi lam dung.
+.env
+.env.*
+!.env.mau
+
+# Co so du lieu: chua mat khau da bam va bai lam that cua nguoi dung.
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Tai lieu bao cao va anh chup man hinh. Day la phan rieng cua do an,
+# khong phai ma nguon cua san pham, nen khong day len kho chung.
+*.docx
+*.pptx
+*.pdf
+~$*
+anh_man_hinh/
+"Claude outputs"/
+Claude*outputs/
+
+# He dieu hanh va trinh soan thao
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ thống ôn luyện cho sinh viên tích hợp AI</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+</head>
+<body>
+
+<!-- ======================= MÀN ĐĂNG NHẬP ======================= -->
+<!-- ================= TRANG CÔNG KHAI =================
+     Khách chưa đăng nhập vào thẳng đây, không phải màn đăng nhập.
+     Xem được hệ thống làm gì rồi mới quyết định tạo tài khoản. -->
+<div id="manKhach">
+  <header class="dau-khach">
+    <a class="trai" href="#" onclick="return false">
+      <!-- logo.png duoc cat ra tu logo-truong.png: sat vanh con dau,
+           bon goc trong suot nen dat len nen sang hay nen toi deu dung.
+           Khong co tep thi thay bang bieu tuong sach, khong vo giao dien. -->
+      <span class="bieu-tuong">
+        <img src="logo.png" alt="Logo Trường Đại học Hải Phòng"
+             onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'📘'}))">
+      </span>
+      <span class="hieu">
+        <b>Hệ thống ôn luyện tích hợp AI</b>
+        <small>Trường Đại học Hải Phòng</small>
+      </span>
+    </a>
+    <!-- Menu trang cong khai. Moi muc la MOT TRANG rieng, bam vao thi
+         doi han noi dung chu khong phai cuon xuong. Don het vao mot
+         trang cuon dai thi nguoi xem khong biet he thong co nhung gi,
+         va thu quan trong nhat bi chon o giua. -->
+    <nav class="menu-khach" id="menuKhach">
+      <button type="button" data-muc="gioi-thieu" class="chon">Giới thiệu</button>
+      <button type="button" data-muc="tinh-nang">Tính năng</button>
+      <button type="button" data-muc="mon-hoc">Môn học</button>
+      <button type="button" data-muc="cau-hoi-mau">Câu hỏi mẫu</button>
+    </nav>
+    <div class="phai">
+      <button class="nut-tron" onclick="doiTong()" title="Đổi tông màu sáng / tối">☾</button>
+      <button class="phu" onclick="moHopDangNhap('dn')">Đăng nhập</button>
+      <button onclick="moHopDangNhap('dk')">Đăng ký</button>
+    </div>
+  </header>
+
+  <!-- ============== MỤC 1: GIỚI THIỆU ==============
+       Gop "gioi thieu" va "cach hoat dong" lam mot, dung nhu nguoi
+       dung noi: tach ra thanh hai muc thi ca hai deu mong. -->
+  <div class="muc-khach" id="mk-gioi-thieu">
+    <!-- Phan mo dau: gon lai con mot dai. Truoc day day la mot khoi
+         xanh cao gan nua man hinh chi de chua ba dong chu, day het moi
+         thu dang xem xuong duoi man hinh dau tien. Gio no chi con lam
+         viec cua mot cai tieu de, va bang chuyen - thu THUC SU cho
+         nguoi xem biet he thong lam duoc gi - duoc len ngay dau. -->
+    <section class="khach-mo gon">
+      <div class="khach-trong">
+        <div class="mo-hai-cot">
+          <div>
+            <p class="khach-nhan">Trường Đại học Hải Phòng</p>
+            <h1>Ôn thi trắc nghiệm trực tuyến,
+              <em>có trợ giảng AI kèm riêng</em></h1>
+          </div>
+          <div class="mo-ben-phai">
+            <p class="dan">Làm đề ngay trên web, biết điểm và biết mình yếu
+            chương nào ngay khi nộp bài, rồi hỏi trợ giảng AI giảng lại từng
+            câu chưa hiểu.</p>
+            <div class="hang-nut">
+              <button onclick="moHopDangNhap('dk')">Tạo tài khoản sinh viên</button>
+              <button class="phu" onclick="moMucKhach('tinh-nang')">Xem hệ thống làm được gì</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="khach-than">
+      <!-- ===== Băng chuyền giới thiệu: các trang nổi tự chuyển =====
+           Moi trang mo phong mot man hinh that cua he thong. Chu khong
+           ta duoc viec "bam vao la AI giang lai ngay" nhanh bang mot
+           hinh cho nguoi ta thay. -->
+      <section class="bang-chay" id="bangChay"
+               aria-roledescription="băng chuyền" aria-label="Các tính năng chính">
+        <div class="bc-khung">
+          <!-- --- Trang 1: AI đề xuất câu hỏi --- -->
+          <article class="bc-trang hien" data-ten="Tạo câu hỏi bằng AI">
+            <div class="bc-chu">
+              <span class="bc-the-loai">Dành cho giảng viên</span>
+              <h3>Dán tài liệu vào, AI đề xuất câu hỏi</h3>
+              <p>Dán một đoạn giáo trình có ghi nguồn, chọn số câu và độ khó.
+              Ảnh chụp trang sách cũng đọc được thành văn bản. Câu nào AI đề
+              xuất cũng phải chờ bạn duyệt mới ra tới sinh viên.</p>
+            </div>
+            <div class="bc-hinh" aria-hidden="true">
+              <div class="mo-phong">
+                <div class="mp-dau"><span class="mp-cham"></span><span class="mp-cham"></span><span class="mp-cham"></span>
+                  <span class="mp-ten">Trợ lý AI</span></div>
+                <div class="mp-than">
+                  <div class="mp-nhan">Tài liệu nguồn</div>
+                  <div class="mp-o-van">Điều 609 Bộ luật Dân sự 2015 quy định
+                    cá nhân có quyền lập di chúc để định đoạt tài sản của mình…</div>
+                  <div class="mp-hang-nut"><span class="mp-nut">Sinh 5 câu</span>
+                    <span class="mp-nho">mức: trung bình</span></div>
+                  <div class="mp-ket">
+                    <div class="mp-dong"><span class="mp-ky">✦</span>Người lập di chúc có quyền nào?</div>
+                    <div class="mp-dong"><span class="mp-ky">✦</span>Di chúc miệng có hiệu lực khi nào?</div>
+                    <div class="mp-dong mo"><span class="mp-ky">✦</span>Ai thuộc hàng thừa kế thứ nhất?</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- --- Trang 2: Kiểm duyệt --- -->
+          <article class="bc-trang" data-ten="Kiểm duyệt từng câu">
+            <div class="bc-chu">
+              <span class="bc-the-loai">Dành cho giảng viên</span>
+              <h3>Không câu nào ra đề khi chưa được duyệt</h3>
+              <p>Mọi câu hỏi — của AI hay của người — đều vào hàng chờ. Bạn
+              duyệt, sửa, hoặc từ chối kèm lý do. AI chỉ có quyền đề xuất,
+              không có quyền đưa câu hỏi tới sinh viên.</p>
+            </div>
+            <div class="bc-hinh" aria-hidden="true">
+              <div class="mo-phong">
+                <div class="mp-dau"><span class="mp-cham"></span><span class="mp-cham"></span><span class="mp-cham"></span>
+                  <span class="mp-ten">Hàng chờ duyệt · 7</span></div>
+                <div class="mp-than">
+                  <div class="mp-the">
+                    <div class="mp-nho">Chương 3 · Quyền sở hữu và thừa kế</div>
+                    <div class="mp-cau">Ai thuộc hàng thừa kế thứ nhất theo pháp luật?</div>
+                    <div class="mp-nguon">Nguồn: Bộ luật Dân sự 2015, Điều 651</div>
+                    <div class="mp-hang-nut">
+                      <span class="mp-nut luc">Duyệt</span>
+                      <span class="mp-nut vien">Sửa</span>
+                      <span class="mp-nut vien">Từ chối</span>
+                    </div>
+                  </div>
+                  <div class="mp-the mo">
+                    <div class="mp-nho">Chương 1 · Những quy định chung</div>
+                    <div class="mp-cau">Năng lực hành vi dân sự đầy đủ có từ tuổi nào?</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- --- Trang 3: Làm bài thi --- -->
+          <article class="bc-trang" data-ten="Làm bài thi">
+            <div class="bc-chu">
+              <span class="bc-the-loai">Dành cho sinh viên</span>
+              <h3>Làm đề ngay trên web, có đồng hồ đếm ngược</h3>
+              <p>Mỗi lần vào thi hệ thống rút ngẫu nhiên từ ngân hàng câu hỏi
+              nên hai bạn ngồi cạnh nhau không trùng đề. Đánh dấu câu còn phân
+              vân để quay lại, hết giờ hệ thống tự nộp.</p>
+            </div>
+            <div class="bc-hinh" aria-hidden="true">
+              <div class="mo-phong">
+                <div class="mp-dau"><span class="mp-cham"></span><span class="mp-cham"></span><span class="mp-cham"></span>
+                  <span class="mp-ten">Pháp luật đại cương · Giữa kỳ</span>
+                  <span class="mp-gio">12:45</span></div>
+                <div class="mp-than">
+                  <div class="mp-nho">Câu 7 / 20</div>
+                  <div class="mp-cau">Văn bản nào có hiệu lực pháp lý cao nhất
+                    trong hệ thống pháp luật Việt Nam?</div>
+                  <div class="mp-dap-an"><span class="mp-o"></span>Bộ luật Dân sự</div>
+                  <div class="mp-dap-an chon"><span class="mp-o"></span>Hiến pháp</div>
+                  <div class="mp-dap-an"><span class="mp-o"></span>Nghị định của Chính phủ</div>
+                  <div class="mp-dap-an mo"><span class="mp-o"></span>Thông tư của Bộ</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- --- Trang 4: Chấm điểm và phân tích --- -->
+          <article class="bc-trang" data-ten="Chấm điểm ngay">
+            <div class="bc-chu">
+              <span class="bc-the-loai">Dành cho sinh viên</span>
+              <h3>Nộp xong là có điểm, và biết mình yếu chương nào</h3>
+              <p>Không phải chờ ai chấm. Ngoài điểm số, hệ thống tách tỷ lệ
+              đúng theo từng chương để bạn biết nên ôn lại phần nào thay vì
+              học lại từ đầu.</p>
+            </div>
+            <div class="bc-hinh" aria-hidden="true">
+              <div class="mo-phong">
+                <div class="mp-dau"><span class="mp-cham"></span><span class="mp-cham"></span><span class="mp-cham"></span>
+                  <span class="mp-ten">Kết quả bài làm</span></div>
+                <div class="mp-than mp-giua">
+                  <div class="mp-diem"><b>7.5</b><span>15/20 câu đúng</span></div>
+                  <div class="mp-thanh">
+                    <div class="mp-muc"><span>Chương 1</span><i style="--p:90%"></i><b>90%</b></div>
+                    <div class="mp-muc"><span>Chương 2</span><i style="--p:75%"></i><b>75%</b></div>
+                    <div class="mp-muc yeu"><span>Chương 3</span><i style="--p:40%"></i><b>40%</b></div>
+                    <div class="mp-muc"><span>Chương 4</span><i style="--p:80%"></i><b>80%</b></div>
+                  </div>
+                  <div class="mp-mach">Nên ôn lại <b>Chương 3 · Quyền sở hữu và thừa kế</b></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- --- Trang 5: Trợ giảng AI --- -->
+          <article class="bc-trang" data-ten="Trợ giảng AI">
+            <div class="bc-chu">
+              <span class="bc-the-loai">Dành cho sinh viên</span>
+              <h3>Hỏi lại câu làm sai, AI giảng theo đúng lời giải đã duyệt</h3>
+              <p>Mỗi câu có một mã số. Nhập mã vào khung trợ giảng ở góc màn
+              hình là AI giảng lại đúng câu ấy. Đang trong giờ thi thì trợ
+              giảng từ chối trả lời về câu trong đề.</p>
+            </div>
+            <div class="bc-hinh" aria-hidden="true">
+              <div class="mo-phong">
+                <div class="mp-dau"><span class="mp-cham"></span><span class="mp-cham"></span><span class="mp-cham"></span>
+                  <span class="mp-ten">Trợ giảng AI</span>
+                  <span class="mp-den">●</span></div>
+                <div class="mp-than">
+                  <div class="mp-bong toi">Câu 142 mình chọn B mà sai, vì sao vậy?</div>
+                  <div class="mp-bong ai">Câu 142 hỏi về hàng thừa kế thứ nhất.
+                    Đáp án B là "anh chị em ruột" — nhưng nhóm đó thuộc hàng
+                    thứ hai. Hàng thứ nhất chỉ gồm vợ chồng, cha mẹ và con…
+                    <span class="mp-con-tro"></span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="bc-dieu-khien">
+          <button type="button" class="bc-mui" onclick="bangChayLui()"
+                  aria-label="Tính năng trước">‹</button>
+          <div class="bc-cham-day" id="bcChamDay"></div>
+          <button type="button" class="bc-mui" onclick="bangChayToi()"
+                  aria-label="Tính năng tiếp theo">›</button>
+        </div>
+      </section>
+      <div id="khachSoLieu" class="luoi luoi-4 so-lieu-khach"></div>
+
+      <section class="khoi-khach">
+        <h2 class="khach-muc">Câu hỏi đi qua ba bước trước khi tới người học</h2>
+        <div class="luoi luoi-3 khach-buoc">
+          <div class="the hien-dan">
+            <span class="so-buoc">1</span>
+            <h3>Soạn hoặc để AI đề xuất</h3>
+            <p>Giảng viên tự soạn câu hỏi, hoặc dán tài liệu có nguồn vào để trợ lý
+            AI đề xuất. Ảnh trang sách cũng đọc được thành văn bản.</p>
+          </div>
+          <div class="the hien-dan">
+            <span class="so-buoc">2</span>
+            <h3>Kiểm duyệt từng câu</h3>
+            <p>Mọi câu hỏi vào hàng chờ. Giảng viên duyệt, sửa hoặc từ chối kèm lý do.
+            AI chỉ có quyền đề xuất, không có quyền đưa câu hỏi tới sinh viên.</p>
+          </div>
+          <div class="the hien-dan">
+            <span class="so-buoc">3</span>
+            <h3>Ôn luyện và biết mình yếu đâu</h3>
+            <p>Sinh viên làm bài, nhận điểm ngay, xem mình yếu chương nào, và nhờ
+            trợ giảng AI giảng lại những câu chưa hiểu.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============== MỤC 2: TÍNH NĂNG ============== -->
+  <div class="muc-khach" id="mk-tinh-nang" hidden>
+    <main class="khach-than">
+      <h1 class="dau-muc">Hệ thống làm được gì</h1>
+      <p class="dau-muc-dan">Bốn việc đầu dành cho sinh viên, bốn việc sau dành
+      cho giảng viên và quản trị.</p>
+
+      <div class="luoi luoi-2 the-tinh-nang">
+        <div class="the hien-dan"><span class="tn-ky">📝</span>
+          <h3>Làm bài thi ngẫu nhiên</h3>
+          <p>Mỗi lượt vào thi hệ thống rút ngẫu nhiên từ ngân hàng theo số câu
+          từng chương mà giảng viên đặt, nên hai người cùng làm một đề vẫn
+          khác câu. Có đồng hồ đếm ngược và tự nộp khi hết giờ.</p></div>
+
+        <div class="the hien-dan"><span class="tn-ky">⚡</span>
+          <h3>Chấm điểm ngay khi nộp</h3>
+          <p>Điểm hiện ra lập tức, kèm bảng tách tỷ lệ đúng theo từng chương
+          để biết nên ôn lại phần nào. Xem lại được toàn bộ bài đã làm, câu
+          nào sai và lời giải của câu đó.</p></div>
+
+        <div class="the hien-dan"><span class="tn-ky">💬</span>
+          <h3>Trợ giảng AI giảng lại</h3>
+          <p>Nhập mã câu hỏi vào khung trợ giảng ở góc màn hình, AI giảng lại
+          đúng câu đó theo lời giải giảng viên đã duyệt. Câu trả lời chạy dần
+          từng chữ, câu đã hỏi rồi thì lần sau trả lời tức thì.</p></div>
+
+        <div class="the hien-dan"><span class="tn-ky">🏆</span>
+          <h3>Đóng góp câu hỏi và xếp hạng</h3>
+          <p>Sinh viên gửi câu hỏi mình soạn; câu nào được duyệt thì cộng điểm
+          thưởng và có tên trên bảng xếp hạng. Câu bị từ chối không trừ điểm.</p></div>
+
+        <div class="the hien-dan"><span class="tn-ky">🤖</span>
+          <h3>Sinh câu hỏi từ tài liệu</h3>
+          <p>Dán đoạn giáo trình có ghi nguồn, chọn số câu và độ khó, AI đề
+          xuất câu hỏi kèm bốn phương án và lời giải. Ảnh chụp trang sách cũng
+          đọc được thành văn bản để đưa vào.</p></div>
+
+        <div class="the hien-dan"><span class="tn-ky">⚖️</span>
+          <h3>Kiểm duyệt từng câu</h3>
+          <p>Hàng chờ duyệt chung cho câu của AI và của người. Duyệt, sửa hoặc
+          từ chối kèm lý do. Câu bị sinh viên báo lỗi đủ số lần sẽ tự quay lại
+          hàng chờ.</p></div>
+
+        <div class="the hien-dan"><span class="tn-ky">📊</span>
+          <h3>Thống kê điểm lớp</h3>
+          <p>Phổ điểm từng đề, điểm trung bình, số bài dưới 5, và danh sách câu
+          hỏi nhiều người làm sai nhất — để biết nên giảng lại phần nào.</p></div>
+
+        <div class="the hien-dan"><span class="tn-ky">🔑</span>
+          <h3>Dùng khóa AI của riêng bạn</h3>
+          <p>Không có khóa thì vẫn hỏi được trợ giảng nhưng bị giới hạn số lượt
+          mỗi giờ. Cắm khóa Gemini của riêng mình vào là bỏ hẳn giới hạn. Khóa
+          được mã hóa trước khi lưu và không bao giờ hiện lại nguyên văn.</p></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============== MỤC 3: MÔN HỌC ============== -->
+  <div class="muc-khach" id="mk-mon-hoc" hidden>
+    <main class="khach-than">
+      <h1 class="dau-muc">Các môn học đang có</h1>
+      <p class="dau-muc-dan">Số câu hỏi dưới đây là số câu đã qua kiểm duyệt và
+      đang dùng được để ra đề.</p>
+      <div id="khachMonHoc" class="luoi luoi-2"></div>
+    </main>
+  </div>
+
+  <!-- ============== MỤC 4: CÂU HỎI MẪU ============== -->
+  <div class="muc-khach" id="mk-cau-hoi-mau" hidden>
+    <main class="khach-than">
+      <h1 class="dau-muc">Vài câu hỏi đã qua kiểm duyệt</h1>
+      <p class="dau-muc-dan">Đây là câu hỏi thật trong ngân hàng đề. Đáp án đúng
+      chỉ hiện sau khi bạn đăng nhập và làm bài — nếu hiện ở đây thì mọi bài thi
+      trên hệ thống đều mất ý nghĩa.</p>
+      <div id="khachCauHoi"></div>
+    </main>
+  </div>
+
+  <!-- Loi moi dang ky dung chung cho moi muc, nam ngoai cac muc de
+       khong phai lap lai bon lan. -->
+  <main class="khach-than">
+    <section class="khach-ket">
+      <h2>Tạo tài khoản để bắt đầu ôn luyện</h2>
+      <p>Tài khoản sinh viên dùng được ngay. Tài khoản giảng viên cần quản trị
+      viên phê chuẩn, vì quyền giảng viên cho phép duyệt câu hỏi và xem đáp án.</p>
+      <div class="hang-nut">
+        <button onclick="moHopDangNhap('dk')">Đăng ký</button>
+        <button class="phu" onclick="moHopDangNhap('dn')">Tôi đã có tài khoản</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="chan-khach">
+    Đồ án tốt nghiệp ngành Công nghệ thông tin · Trường Đại học Hải Phòng<br>
+    Mọi câu hỏi đều ghi rõ nguồn trích dẫn và giấy phép sử dụng.
+  </footer>
+</div>
+
+<!-- ================= HỘP THOẠI ĐĂNG NHẬP / ĐĂNG KÝ =================
+     Dùng cho cả hai lối vào: bấm nút trên thanh đầu trang, và bấm vào
+     một chức năng cần quyền khi đang xem thử. -->
+<!-- Khong dong khi bam ra ngoai: dang go do mot bieu mau ma lo tay
+     bam trat ra nen thi mat sach. Da co nut X va phim Esc. -->
+<div id="lopPhuDN">
+  <div class="hop-dn">
+    <button class="nut-tron dong-hop" onclick="dongHopDangNhap()" title="Đóng">✕</button>
+    <div id="loiMoiDangNhap"></div>
+<h2 id="tieuDeDN">Đăng nhập</h2>
+    <div class="phu" id="phuDeDN">Nhập tài khoản để vào hệ thống</div>
+
+    <div class="tab-dn">
+      <button id="tabDN" class="chon" onclick="doiTab('dn')">Đăng nhập</button>
+      <button id="tabDK" onclick="doiTab('dk')">Đăng ký</button>
+    </div>
+
+    <div id="oLoi"></div>
+
+    <form id="formDangNhap" onsubmit="dangNhap(event)">
+      <label for="dnTen">Tên đăng nhập</label>
+      <input id="dnTen" required autocomplete="username" placeholder="Tên đăng nhập của bạn">
+
+      <label for="dnMatKhau">Mật khẩu</label>
+      <div class="o-mat-khau">
+        <input id="dnMatKhau" type="password" required autocomplete="current-password">
+        <button type="button" class="mat-nhin" title="Hiện mật khẩu"
+                aria-label="Hiện mật khẩu" data-mat
+                onclick="hienMatKhau(this,'dnMatKhau')"></button>
+      </div>
+
+      <div class="hang-nut"><button class="rong" id="nutDN">Đăng nhập</button></div>
+      <button type="button" class="lien-ket"
+              onclick="doiCheDoQuenMatKhau(true)">Quên mật khẩu?</button>
+    </form>
+
+    <!-- Quen mat khau: he thong khong gui duoc thu dien tu nen khong lam
+         lien ket dat lai qua email. Nguoi dung gui don, quan tri vien
+         doi chieu roi dat mat khau moi va bao lai. -->
+    <form id="formQuenMK" style="display:none" onsubmit="guiDonQuenMatKhau(event)">
+      <div class="thong-bao tb-y" style="margin-bottom:14px">
+        Hệ thống không gửi thư tự động. Đơn này tới thẳng quản trị viên;
+        sau khi đối chiếu, quản trị viên đặt mật khẩu mới và báo lại cho bạn
+        theo thông tin liên hệ bên dưới.
+      </div>
+      <label for="qmkTen">Tên đăng nhập của bạn <span class="bat-buoc">*</span></label>
+      <input id="qmkTen" required minlength="3">
+      <label for="qmkLienHe">Liên hệ lại bằng cách nào</label>
+      <input id="qmkLienHe" maxlength="150"
+             placeholder="email hoặc số điện thoại để quản trị viên báo lại">
+      <label for="qmkLoiNhan">Lời nhắn</label>
+      <textarea id="qmkLoiNhan" rows="2" maxlength="400"
+                placeholder="VD: tôi là sinh viên lớp CNTT2.K24, mã 2451010101"></textarea>
+      <div class="hang-nut"><button class="rong" id="nutQMK">Gửi đơn</button></div>
+      <button type="button" class="lien-ket"
+              onclick="doiCheDoQuenMatKhau(false)">← Quay lại đăng nhập</button>
+    </form>
+
+    <!-- Dang ky chi hoi nhung gi KHONG the thieu de tao duoc tai khoan.
+         Ho ten, ma sinh vien, lop, nganh deu dien sau o muc Thong tin
+         ca nhan: hoi het ngay tu day thi phan lon nguoi ta bo di giua
+         chung, ma he thong cung chua can biet nhung thu do. -->
+    <form id="formDangKy" style="display:none" onsubmit="dangKy(event)">
+      <label for="dkTen">Tên đăng nhập <span class="bat-buoc">*</span></label>
+      <input id="dkTen" required minlength="3" maxlength="50" autocomplete="username">
+      <small class="goi-y">Từ 3 ký tự, chỉ gồm chữ không dấu, số và các dấu . _ -
+        Đây là tên bạn dùng để đăng nhập, sau này không đổi được.</small>
+
+      <label for="dkMatKhau">Mật khẩu <span class="bat-buoc">*</span></label>
+      <div class="o-mat-khau">
+        <input id="dkMatKhau" type="password" required minlength="6"
+               autocomplete="new-password">
+        <button type="button" class="mat-nhin" title="Hiện mật khẩu"
+                aria-label="Hiện mật khẩu" data-mat
+                onclick="hienMatKhau(this,'dkMatKhau')"></button>
+      </div>
+      <small class="goi-y">Ít nhất 6 ký tự.</small>
+
+      <label for="dkMatKhau2">Nhập lại mật khẩu <span class="bat-buoc">*</span></label>
+      <div class="o-mat-khau">
+        <input id="dkMatKhau2" type="password" required minlength="6"
+               autocomplete="new-password">
+        <button type="button" class="mat-nhin" title="Hiện mật khẩu"
+                aria-label="Hiện mật khẩu" data-mat
+                onclick="hienMatKhau(this,'dkMatKhau2')"></button>
+      </div>
+
+      <label for="dkEmail">Email</label>
+      <input id="dkEmail" type="email" maxlength="120" autocomplete="email">
+      <small class="goi-y">Không bắt buộc. Để lại thì quản trị viên có chỗ
+        liên hệ khi bạn quên mật khẩu.</small>
+
+      <label for="dkVaiTro">Bạn là</label>
+      <select id="dkVaiTro" onchange="doiVaiTroDangKy()">
+        <option value="sinh_vien">Sinh viên</option>
+        <option value="giang_vien">Giảng viên</option>
+      </select>
+
+      <!-- Xin quyen giang vien thi phai khai bao de quan tri doi chieu -->
+      <div id="oKhaiBaoGV" style="display:none">
+        <div class="thong-bao tb-y" style="margin:14px 0 0">
+          Quyền giảng viên cho phép duyệt câu hỏi và xem đáp án, nên tài khoản
+          chỉ dùng được sau khi quản trị viên đối chiếu khai báo dưới đây và
+          phê chuẩn.
+        </div>
+        <label for="dkDonVi">Đơn vị công tác <span class="bat-buoc">*</span></label>
+        <input id="dkDonVi" maxlength="150" placeholder="VD: Khoa Công nghệ thông tin">
+        <label for="dkSoDienThoai">Số điện thoại <span class="bat-buoc">*</span></label>
+        <input id="dkSoDienThoai" type="tel" maxlength="20" placeholder="VD: 0912345678">
+        <small class="goi-y">Quản trị viên gọi số này để xác minh trước khi
+          phê chuẩn. Số điện thoại không hiển thị cho sinh viên.</small>
+      </div>
+
+      <div class="hang-nut"><button class="rong" id="nutDK">Tạo tài khoản</button></div>
+    </form>
+
+    <div class="dn-tro-giup">
+      Tài khoản sinh viên dùng được ngay sau khi tạo. Tài khoản giảng viên
+      cần quản trị viên phê chuẩn trước khi sử dụng. Họ tên, mã sinh viên,
+      lớp và ngành điền sau ở mục <b>Thông tin cá nhân</b>, không bắt buộc.
+    </div>
+  </div>
+</div>
+
+<!-- ======================= KHUNG CHÍNH ======================= -->
+<div id="manChinh">
+  <header>
+    <a class="trai" href="#trang-tong-quan" title="Về trang chủ">
+      <div class="bieu-tuong">
+        <img src="logo.png" alt=""
+             onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'📘'}))">
+      </div>
+      <div class="hieu">Hệ thống ôn luyện tích hợp AI</div>
+    </a>
+    <div class="phai">
+      <span id="hienDiem" class="huy-hieu"></span>
+      <div class="ten-nguoi">
+        <div class="ho-ten" id="hienTen"></div>
+        <div class="vai-tro" id="hienVaiTro"></div>
+      </div>
+      <button class="nut-tron" onclick="doiTong()" id="nutTong" title="Đổi tông màu">☾</button>
+      <button class="phu nho" onclick="dangXuat()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="bo-cuc">
+    <nav id="thanhDieuHuong"></nav>
+    <main>
+
+      <!-- ===== Tổng quan ===== -->
+      <section id="trang-tong-quan" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2 id="tqChao">Bảng điều khiển</h2>
+            <div class="mo-ta" id="tqMoTa">Số liệu tổng hợp toàn hệ thống</div>
+          </div>
+        </div>
+        <div id="oViecCanLam"></div>
+        <div id="oTongQuan" class="luoi luoi-4"></div>
+        <div class="luoi luoi-2" style="margin-top:16px">
+          <!-- Khoi nay doi noi dung theo vai tro: sinh vien thay chuong
+               dang yeu, giang vien thay trang thai AI, quan tri thay tinh
+               trang he thong. Tieu de do JavaScript ve luon. -->
+          <div class="the" id="oTrangThaiAI"></div>
+          <div class="the">
+            <h3>Lối tắt</h3>
+            <div id="oLoiTat" class="danh-sach-gon"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Môn học ===== -->
+      <section id="trang-mon-hoc" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Môn học và chương</h2>
+            <div class="mo-ta">Kho học liệu được phân cấp theo môn học rồi tới chương</div>
+          </div>
+          <div class="hang-nut" id="oNutThemMon" style="margin:0"></div>
+        </div>
+        <div id="oMonHoc" class="luoi luoi-2"></div>
+      </section>
+
+      <!-- ===== Ngân hàng câu hỏi ===== -->
+      <section id="trang-ngan-hang" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Ngân hàng câu hỏi</h2>
+            <div class="mo-ta" id="moTaNganHang">Mỗi câu hỏi đều ghi rõ nguồn gốc, giấy phép và trạng thái kiểm duyệt</div>
+          </div>
+        </div>
+        <div class="the">
+          <div class="hang-loc">
+            <div><label>Môn học</label><select id="locMon" onchange="locDoiMon()"></select></div>
+            <div><label>Chương</label><select id="locChuong"></select></div>
+            <!-- Bo loc trang thai chi co nghia voi giang vien: sinh vien
+                 chi nhin thay cau da duyet nen ba lua chon kia deu cho ra
+                 bang rong. JavaScript an di theo vai tro. -->
+            <div id="oLocTrangThai"><label>Trạng thái</label>
+              <select id="locTrangThai">
+                <option value="">Tất cả</option>
+                <option value="da_duyet">Đã duyệt</option>
+                <option value="cho_duyet">Chờ duyệt</option>
+                <option value="tu_choi">Đã từ chối</option>
+              </select>
+            </div>
+            <div><label>Độ khó</label>
+              <select id="locDoKho">
+                <option value="">Tất cả</option>
+                <option value="de">Dễ</option>
+                <option value="trung_binh">Trung bình</option>
+                <option value="kho">Khó</option>
+              </select>
+            </div>
+            <div><label>Tìm trong nội dung</label>
+              <input id="locTuKhoa" placeholder="nhập từ khóa..."
+                     onkeydown="if(event.key==='Enter')taiCauHoi(1)"></div>
+          </div>
+          <div class="hang-nut">
+            <button onclick="taiCauHoi(1)">Lọc</button>
+            <button class="phu" onclick="xoaLoc()">Bỏ lọc</button>
+            <label class="hang-kiem" style="margin:0 0 0 6px">
+              <input type="checkbox" id="locChiAI" onchange="taiCauHoi(1)"> Chỉ câu do AI sinh
+            </label>
+          </div>
+        </div>
+        <div class="the"><div id="oDanhSachCauHoi"></div></div>
+      </section>
+
+      <!-- ===== Kiểm duyệt ===== -->
+      <section id="trang-kiem-duyet" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Hàng chờ kiểm duyệt</h2>
+            <div class="mo-ta">Không câu hỏi nào đến tay sinh viên khi chưa qua bước này</div>
+          </div>
+        </div>
+        <div id="oTbDuyet"></div>
+        <div id="oHangCho"></div>
+      </section>
+
+      <!-- ===== Báo cáo từ người học ===== -->
+      <section id="trang-bao-cao" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Báo cáo từ người học</h2>
+            <div class="mo-ta">Sinh viên gửi báo cáo khi gặp câu sai trong bài thi — bạn quyết định sửa, gỡ hay bỏ qua</div>
+          </div>
+        </div>
+        <div id="oTbBaoCao"></div>
+        <div class="the"><div id="oDanhSachBaoCao"></div></div>
+      </section>
+
+      <!-- ===== Sinh câu hỏi bằng AI ===== -->
+      <section id="trang-ai" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Trợ lý AI</h2>
+            <div class="mo-ta">AI đề xuất câu hỏi từ tài liệu — quyền duyệt vẫn thuộc về giảng viên</div>
+          </div>
+        </div>
+        <div id="oTongQuanAI"></div>
+        <h3 class="tieu-de-phu">Sinh câu hỏi từ tài liệu</h3>
+        <div class="the">
+          <div id="oTbAI"></div>
+          <form onsubmit="sinhCauHoi(event)">
+            <div class="hang-loc">
+              <div><label>Môn học <span class="bat-buoc">*</span></label>
+                <select id="aiMon" onchange="aiDoiMon()"></select></div>
+              <div><label>Chương <span class="bat-buoc">*</span></label>
+                <select id="aiChuong" required></select></div>
+              <div><label>Số câu cần sinh</label>
+                <input id="aiSoCau" type="number" value="5" min="1" max="20"></div>
+            </div>
+            <label>Nội dung tài liệu <span class="bat-buoc">*</span></label>
+            <textarea id="aiVanBan" style="min-height:185px" required
+              placeholder="Dán đoạn tài liệu học tập vào đây, tối thiểu 80 ký tự..."></textarea>
+            <div class="hang-loc">
+              <div><label>Nguồn tài liệu <span class="bat-buoc">*</span></label>
+                <input id="aiNguon" required placeholder="VD: Bộ luật Dân sự 2015, Chương XXIII"></div>
+              <div><label>Giấy phép sử dụng <span class="bat-buoc">*</span></label>
+                <select id="aiGiayPhep"></select></div>
+            </div>
+            <div class="hang-nut">
+              <button id="nutSinh">Sinh câu hỏi</button>
+              <button type="button" class="phu" onclick="aiAnh.click()"
+                      title="Chụp hoặc quét trang sách, hệ thống đọc chữ trong ảnh">
+                ⛶ Đọc tài liệu từ ảnh</button>
+              <input type="file" id="aiAnh" accept="image/png,image/jpeg,image/webp"
+                     hidden onchange="docAnhTaiLieu(this)">
+            </div>
+          </form>
+        </div>
+        <div id="oKetQuaAI"></div>
+        <h3 class="tieu-de-phu">Những câu hỏi gần đây do AI đề xuất</h3>
+        <div id="oLichSuAI"></div>
+      </section>
+
+      <!-- ===== Tạo đề thi ===== -->
+      <section id="trang-tao-de" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Tạo đề thi</h2>
+            <div class="mo-ta">Chỉ dùng được những câu hỏi đã qua kiểm duyệt</div>
+          </div>
+        </div>
+        <div class="luoi cot-chinh-phu">
+        <div class="the">
+          <div id="oTbTaoDe"></div>
+          <form onsubmit="taoDeThi(event)">
+            <label for="deTen">Tên đề thi <span class="bat-buoc">*</span></label>
+            <input id="deTen" required minlength="2" placeholder="VD: Kiểm tra giữa kỳ - Pháp luật đại cương">
+
+            <!-- Hai kieu ra de. Rut ngau nhien tot khi muon moi nguoi
+                 mot de khac nhau; tu chon dung khi phai ra dung mot bo
+                 cau, vi du de on tap truoc ky thi. -->
+            <label>Cách ra đề</label>
+            <div class="chon-kieu">
+              <label class="o-kieu">
+                <input type="radio" name="deKieu" value="ngau_nhien" checked
+                       onchange="doiKieuRaDe()">
+                <span><b>Rút ngẫu nhiên</b>
+                  <small>Mỗi lượt thi rút ngẫu nhiên từ kho, hai người cùng
+                  làm một đề vẫn khác câu.</small></span>
+              </label>
+              <label class="o-kieu">
+                <input type="radio" name="deKieu" value="tu_chon"
+                       onchange="doiKieuRaDe()">
+                <span><b>Tự chọn từng câu</b>
+                  <small>Bạn chọn đúng những câu muốn ra. Ai làm đề này cũng
+                  gặp đúng bộ câu đó.</small></span>
+              </label>
+            </div>
+
+            <div class="hang-loc">
+              <div><label for="deMon">Môn học</label><select id="deMon" onchange="deDoiMon()"></select></div>
+              <div><label for="deChuong">Phạm vi</label>
+                <select id="deChuong" onchange="capNhatSoCauKhaDung();if(kieuRaDe()===&quot;tu_chon&quot;)napBangChonCau()">
+                  <option value="">Cả môn</option></select></div>
+              <div id="oSoCauNhap"><label for="deSoCau">Số câu</label>
+                <input id="deSoCau" type="number" value="10" min="1" max="100" oninput="xemTruocDe()"></div>
+              <div><label for="deThoiGian">Thời gian (phút)</label>
+                <input id="deThoiGian" type="number" value="15" min="1" max="300"></div>
+            </div>
+            <div id="oSoCauKhaDung" class="nho-xam" style="margin-top:8px"></div>
+
+            <!-- Bang chon cau, chi hien khi chon kieu "tu chon" -->
+            <div id="oChonCau" hidden>
+              <div class="dau-chon-cau">
+                <b>Chọn câu cho đề</b>
+                <span class="chip-loc" id="demDaChon">Đã chọn 0 câu</span>
+              </div>
+              <input id="timCauChon" placeholder="Lọc nhanh theo nội dung câu hỏi..."
+                     oninput="locBangChonCau()">
+              <div class="bang-chon-cau" id="bangChonCau"></div>
+              <div class="hang-nut sat">
+                <button type="button" class="phu nho" onclick="chonHetCauHien()">Chọn hết đang hiện</button>
+                <button type="button" class="phu nho" onclick="boChonHetCau()">Bỏ chọn tất cả</button>
+              </div>
+            </div>
+
+            <label class="hang-kiem"><input type="checkbox" id="deXaoCau" checked> Xáo trộn thứ tự câu hỏi</label>
+            <label class="hang-kiem"><input type="checkbox" id="deXaoDapAn" checked> Xáo trộn thứ tự đáp án</label>
+            <label class="hang-kiem"><input type="checkbox" id="deCongKhai" checked> Công khai cho sinh viên</label>
+            <div class="hang-nut"><button>Tạo đề thi</button></div>
+          </form>
+        </div>
+        <div class="the phang" id="oXemTruocDe">
+          <h3>Đề sẽ được rút như thế nào</h3>
+          <p class="nho-xam">Chọn môn học và phạm vi ở bên trái để xem số câu
+          đã kiểm duyệt đang có.</p>
+        </div>
+      </div>
+</section>
+
+      <!-- ===== Danh sách đề thi ===== -->
+      <section id="trang-de-thi" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2 id="deThiTieuDe">Đề thi</h2>
+            <div class="mo-ta">Mỗi lần vào thi, hệ thống rút câu ngẫu nhiên và xáo trộn đáp án</div>
+          </div>
+        </div>
+        <div id="oTbDeThi"></div>
+        <div id="oDeThi" class="luoi luoi-3"></div>
+      </section>
+
+      <!-- ===== Làm bài ===== -->
+      <section id="trang-lam-bai" class="trang">
+        <div id="oDongHo" class="dong-ho"></div>
+        <div id="oBaiThi"></div>
+      </section>
+
+      <!-- ===== Kết quả của tôi ===== -->
+      <section id="trang-ket-qua" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Kết quả của tôi</h2>
+            <div class="mo-ta">Lịch sử các bài thi đã nộp, bấm để xem lại từng câu</div>
+          </div>
+        </div>
+        <div class="the"><div id="oKetQua"></div></div>
+      </section>
+
+      <!-- ===== Điểm yếu của tôi ===== -->
+      <section id="trang-diem-yeu" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Điểm yếu của tôi</h2>
+            <div class="mo-ta">Tỷ lệ trả lời đúng theo từng chương, tổng hợp từ mọi bài đã làm</div>
+          </div>
+        </div>
+        <div class="the"><div id="oDiemYeu"></div></div>
+      </section>
+
+      <!-- ===== Đóng góp câu hỏi ===== -->
+      <section id="trang-dong-gop" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Đóng góp câu hỏi</h2>
+            <div class="mo-ta">Câu hỏi được duyệt sẽ cộng 10 điểm thưởng cho người đóng góp</div>
+          </div>
+        </div>
+        <div class="the">
+          <div id="oTbDongGop"></div>
+          <form onsubmit="guiCauHoi(event)">
+            <div class="hang-loc">
+              <div><label>Môn học</label><select id="ggMon" onchange="ggDoiMon()"></select></div>
+              <div><label>Chương <span class="bat-buoc">*</span></label><select id="ggChuong" required></select></div>
+              <div><label>Độ khó</label>
+                <select id="ggDoKho">
+                  <option value="de">Dễ</option>
+                  <option value="trung_binh" selected>Trung bình</option>
+                  <option value="kho">Khó</option>
+                </select>
+              </div>
+            </div>
+            <label>Nội dung câu hỏi <span class="bat-buoc">*</span></label>
+            <textarea id="ggNoiDung" required></textarea>
+            <div class="hang-loc">
+              <div><label>Đáp án A <span class="bat-buoc">*</span></label><input id="ggA" required></div>
+              <div><label>Đáp án B <span class="bat-buoc">*</span></label><input id="ggB" required></div>
+              <div><label>Đáp án C <span class="bat-buoc">*</span></label><input id="ggC" required></div>
+              <div><label>Đáp án D <span class="bat-buoc">*</span></label><input id="ggD" required></div>
+            </div>
+            <div class="hang-loc">
+              <div><label>Đáp án đúng</label>
+                <select id="ggDung"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+              </div>
+              <div><label>Nguồn tài liệu <span class="bat-buoc">*</span></label>
+                <input id="ggNguon" required placeholder="VD: Bộ luật Dân sự 2015, Điều 651"></div>
+              <div><label>Giấy phép <span class="bat-buoc">*</span></label>
+                <select id="ggGiayPhep"></select></div>
+            </div>
+            <label>Giải thích đáp án</label>
+            <textarea id="ggGiaiThich" style="min-height:62px"
+              placeholder="Vì sao đáp án này đúng? Giúp người học hiểu bài hơn."></textarea>
+            <div class="hang-nut"><button>Gửi để kiểm duyệt</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== Bảng xếp hạng ===== -->
+      <section id="trang-xep-hang" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Bảng xếp hạng đóng góp</h2>
+            <div class="mo-ta">Điểm thưởng tính từ việc làm bài và đóng góp câu hỏi được duyệt</div>
+          </div>
+        </div>
+        <div class="luoi cot-chinh-phu">
+          <div class="the"><div id="oXepHang"></div></div>
+          <div>
+            <div class="the" id="oViTriToi"></div>
+            <div class="the phang">
+              <h3>Điểm thưởng ở đâu ra</h3>
+              <p class="nho-xam" style="margin-bottom:10px">
+                Điểm thưởng không phải là điểm môn học. Nó chỉ để ghi nhận ai
+                chăm làm bài và ai góp được câu hỏi tốt cho cả lớp dùng.
+              </p>
+              <table class="bang-diem-thuong">
+                <tbody>
+                  <tr><td>Làm xong một bài thi</td><td class="phai"><b>+5</b></td></tr>
+                  <tr><td>Bài đó được từ 8.0 trở lên</td><td class="phai"><b>+10</b></td></tr>
+                  <tr><td>Câu hỏi bạn gửi được giảng viên duyệt</td><td class="phai"><b>+10</b></td></tr>
+                </tbody>
+              </table>
+              <p class="nho-xam" style="margin-top:11px">
+                Câu bị từ chối không trừ điểm, cứ gửi tiếp. Mỗi câu chỉ cộng
+                một lần, sửa lại câu cũ không cộng thêm. Bài nộp sau giờ vẫn
+                được chấm nhưng không tính điểm thưởng.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Thống kê kết quả ===== -->
+      <section id="trang-thong-ke" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Thống kê kết quả thi</h2>
+            <div class="mo-ta">Chọn đề thi để xem phổ điểm và bảng điểm của cả lớp</div>
+          </div>
+        </div>
+        <div id="oTongHopDe"></div>
+        <h3 class="tieu-de-phu">Xem chi tiết một đề</h3>
+        <div class="the">
+          <div class="hang-loc">
+            <div><label>Đề thi</label><select id="tkDeThi"></select></div>
+          </div>
+          <div class="hang-nut">
+            <button onclick="xemThongKe()">Xem thống kê</button>
+            <button class="phu" onclick="taiBangDiem()">Tải bảng điểm (CSV)</button>
+          </div>
+        </div>
+        <div id="oThongKe"></div>
+
+        <!-- Cac cau sinh vien hay lam sai nhat. Truoc day day la mot muc
+             menu rieng, dung tach khoi phan thong ke ma no thuoc ve:
+             "lop lam bai the nao" va "cau nao lop hay sai" la cung mot
+             cau hoi, nen gio nam cung mot trang. -->
+        <h3 class="tieu-de-phu">Câu sinh viên hay làm sai nhất</h3>
+        <div class="the"><div id="oCauHoiKho"></div></div>
+      </section>
+
+      <!-- ===== Hồ sơ ===== -->
+      <section id="trang-ho-so" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Thông tin cá nhân</h2>
+            <div class="mo-ta">Hồ sơ, khóa AI riêng, điểm thưởng và mật khẩu</div>
+          </div>
+        </div>
+        <div class="the" style="margin-bottom:16px">
+          <h3>Khóa AI của riêng bạn</h3>
+          <div id="oHanMucAI"></div>
+        </div>
+        <div class="luoi luoi-2">
+          <div>
+            <div class="the">
+              <h3>Hồ sơ</h3>
+              <p class="nho-xam" style="margin-bottom:10px">
+                Mọi mục ở đây đều không bắt buộc. Điền để giảng viên biết bạn
+                là ai trong bảng xếp hạng và trong phần câu hỏi bạn đóng góp.
+              </p>
+              <div id="oTbHoSo"></div>
+              <form onsubmit="luuHoSo(event)">
+                <label for="hsHoTen">Họ và tên</label>
+                <input id="hsHoTen" maxlength="100">
+                <small class="goi-y">Để trống thì hệ thống hiển thị tên đăng nhập.</small>
+
+                <label for="hsEmail">Email</label>
+                <input id="hsEmail" type="email" maxlength="120">
+
+                <label for="hsSoDienThoai">Số điện thoại</label>
+                <input id="hsSoDienThoai" type="tel" maxlength="20">
+                <small class="goi-y">Chỉ quản trị viên xem được, dùng khi cần
+                  liên hệ lại với bạn.</small>
+
+                <!-- Ba o duoi chi co nghia voi sinh vien; giang vien va quan
+                     tri khai don vi cong tac thay vao do. JavaScript bat/tat
+                     theo vai tro. -->
+                <div id="oHoSoSinhVien">
+                  <label for="hsMaSinhVien">Mã sinh viên</label>
+                  <input id="hsMaSinhVien" maxlength="30" placeholder="VD: 2451010101">
+                  <label for="hsLop">Lớp</label>
+                  <input id="hsLop" maxlength="50" placeholder="VD: CNTT2.K24">
+                  <label for="hsNganh">Ngành</label>
+                  <input id="hsNganh" maxlength="100" placeholder="VD: Công nghệ thông tin">
+                </div>
+                <div id="oHoSoGiangVien" style="display:none">
+                  <label for="hsDonVi">Đơn vị công tác</label>
+                  <input id="hsDonVi" maxlength="150" placeholder="VD: Khoa Công nghệ thông tin">
+                </div>
+
+                <div class="hang-nut"><button>Lưu thay đổi</button></div>
+              </form>
+            </div>
+            <div class="the">
+              <h3>Đổi mật khẩu</h3>
+              <div id="oTbMatKhau"></div>
+              <form onsubmit="doiMatKhau(event)">
+                <label for="mkCu">Mật khẩu hiện tại</label>
+                <div class="o-mat-khau">
+                  <input id="mkCu" type="password" required autocomplete="current-password">
+                  <button type="button" class="mat-nhin" title="Hiện mật khẩu"
+                          aria-label="Hiện mật khẩu" data-mat
+                          onclick="hienMatKhau(this,'mkCu')"></button>
+                </div>
+                <label for="mkMoi">Mật khẩu mới</label>
+                <div class="o-mat-khau">
+                  <input id="mkMoi" type="password" required minlength="6"
+                         autocomplete="new-password">
+                  <button type="button" class="mat-nhin" title="Hiện mật khẩu"
+                          aria-label="Hiện mật khẩu" data-mat
+                          onclick="hienMatKhau(this,'mkMoi')"></button>
+                </div>
+                <small class="goi-y">Ít nhất 6 ký tự.</small>
+                <label for="mkLai">Nhập lại mật khẩu mới</label>
+                <div class="o-mat-khau">
+                  <input id="mkLai" type="password" required minlength="6"
+                         autocomplete="new-password">
+                  <button type="button" class="mat-nhin" title="Hiện mật khẩu"
+                          aria-label="Hiện mật khẩu" data-mat
+                          onclick="hienMatKhau(this,'mkLai')"></button>
+                </div>
+                <div class="nho-xam" style="margin-top:9px">
+                  Đổi xong mọi phiên đăng nhập sẽ bị thu hồi, bạn cần đăng nhập lại.
+                </div>
+                <div class="hang-nut"><button>Đổi mật khẩu</button></div>
+              </form>
+            </div>
+          </div>
+          <div>
+            <div class="the"><h3>Tổng kết</h3><div id="oTomTatHoSo"></div></div>
+            <!-- Chi sinh vien co diem thuong; JavaScript an khoi nay
+                 voi giang vien va quan tri. -->
+            <div class="the" id="khoiLichSuDiem" hidden>
+              <h3>Lịch sử điểm thưởng</h3><div id="oLichSuDiem"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Phê chuẩn tài khoản giảng viên ===== -->
+      <section id="trang-phe-chuan" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Phê chuẩn tài khoản giảng viên</h2>
+            <div class="mo-ta">Quyền giảng viên cho phép duyệt câu hỏi và xem đáp án.
+              Người đăng ký phải khai đơn vị công tác và số điện thoại, quản trị viên
+              đối chiếu rồi mới phê chuẩn.</div>
+          </div>
+          <div class="hang-nut" style="margin:0">
+            <button class="phu" onclick="hopThoaiTaoTaiKhoan()">Tạo tài khoản</button>
+          </div>
+        </div>
+        <div id="oTbPheChuan"></div>
+        <div id="oDonChoDuyet"></div>
+        <div class="the">
+          <h3>Ba đường để có quyền giảng viên</h3>
+          <div class="danh-sach-gon">
+            <div class="muc-gon"><span><b>1.</b> Người dùng tự đăng ký rồi chờ quản trị phê chuẩn
+              — tài khoản không đăng nhập được trong lúc chờ</span></div>
+            <div class="muc-gon"><span><b>2.</b> Quản trị tự tạo tài khoản, dùng được ngay
+              và lưu lại tên người đã tạo</span></div>
+            <div class="muc-gon"><span><b>3.</b> Quản trị nâng vai trò cho một tài khoản sinh viên
+              đang có, ở trang Người dùng</span></div>
+          </div>
+          <p class="nho-xam" style="margin-top:12px">
+            Ngoài ba đường trên thì không có cách nào khác. Máy chủ từ chối mọi yêu
+            cầu đăng ký trực tiếp với vai trò quản trị, và tài khoản chờ phê chuẩn
+            bị chặn ngay ở bước đăng nhập chứ không chỉ bị ẩn trên giao diện.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===== Quản trị người dùng ===== -->
+      <section id="trang-quan-tri" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Người dùng</h2>
+            <div class="mo-ta">Đổi vai trò, khóa tài khoản vi phạm, xem ai đã phê chuẩn tài khoản nào</div>
+          </div>
+          <div class="hang-nut" style="margin:0">
+            <button class="phu" onclick="hopThoaiTaoTaiKhoan()">Tạo tài khoản</button>
+          </div>
+        </div>
+        <div id="oTbQuanTri"></div>
+        <div class="the">
+          <div class="hang-loc">
+            <div><label>Tìm kiếm</label>
+              <input id="qtTuKhoa" placeholder="họ tên, tài khoản, email..."
+                     onkeydown="if(event.key==='Enter')taiNguoiDung()"></div>
+            <div><label>Vai trò</label>
+              <select id="qtVaiTro" onchange="taiNguoiDung()">
+                <option value="">Tất cả</option>
+                <option value="sinh_vien">Sinh viên</option>
+                <option value="giang_vien">Giảng viên</option>
+                <option value="admin">Quản trị</option>
+              </select></div>
+            <div><label>Trạng thái</label>
+              <select id="qtTrangThai" onchange="taiNguoiDung()">
+                <option value="">Tất cả</option>
+                <option value="cho">Chờ phê chuẩn</option>
+                <option value="hoat_dong">Đang hoạt động</option>
+                <option value="khoa">Đã khóa</option>
+              </select></div>
+          </div>
+          <div class="hang-nut"><button onclick="taiNguoiDung()">Tìm</button></div>
+        </div>
+        <div class="the"><div id="oNguoiDung"></div></div>
+
+        <!-- Don quen mat khau. He thong khong gui thu tu dong nen day la
+             duong duy nhat de nguoi quen mat khau lay lai tai khoan. -->
+        <h3 class="muc-phu">Đơn quên mật khẩu đang chờ</h3>
+        <div class="the"><div id="oDonQuenMK"></div></div>
+      </section>
+
+      <!-- ===== Bảo trì hệ thống ===== -->
+      <section id="trang-he-thong" class="trang">
+        <div class="dau-trang">
+          <div>
+            <h2>Bảo trì hệ thống</h2>
+            <div class="mo-ta">Dọn dữ liệu rác phát sinh trong quá trình sử dụng</div>
+          </div>
+        </div>
+        <div class="the">
+          <div id="oTbHeThong"></div>
+          <h3>Dọn dẹp định kỳ</h3>
+          <p class="nho-xam" style="margin-bottom:6px">
+            Xóa các bài làm bỏ dở quá 6 giờ chưa nộp và các phiên đăng nhập đã hết hạn.
+            Không ảnh hưởng tới bài đã nộp hay ngân hàng câu hỏi.
+          </p>
+          <div class="hang-nut"><button onclick="donDep()">Chạy dọn dẹp</button></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ======================= HỘP THOẠI ======================= -->
+<div class="lop-phu" id="lopPhu">
+  <div class="hop-thoai">
+    <div class="dau">
+      <h3 id="htTieuDe">Chỉnh sửa</h3>
+      <button class="nut-tron" onclick="dongHopThoai()">✕</button>
+    </div>
+    <div class="than" id="htThan"></div>
+    <div class="chan" id="htChan"></div>
+  </div>
+</div>
+
+<!-- ============ TRỢ GIẢNG AI ============
+     Nổi ở góc dưới bên phải, có mặt trên mọi trang sau khi đăng nhập.
+     Ẩn mặc định, chỉ hiện sau khi vaoHeThong() chạy. -->
+<button class="nut-tro-giang" id="nutTroGiang" onclick="moTroGiang()"
+        title="Hỏi trợ giảng AI" hidden>
+  <span class="dau-cham"></span>✦ Hỏi trợ giảng
+</button>
+
+<div class="khung-tro-giang" id="khungTroGiang" hidden>
+  <div class="tg-dau">
+    <div>
+      <b>Trợ giảng AI</b>
+      <div class="tg-trang-thai" id="tgTrangThai">Sẵn sàng</div>
+    </div>
+    <div class="tg-nut-dau">
+      <button class="nut-tron" id="tgXoaLichSu" hidden
+              onclick="xoaLichSuTroGiang()"
+              title="Xoá lịch sử trò chuyện của bạn">🗑</button>
+      <button class="nut-tron" onclick="dongTroGiang()" title="Đóng">✕</button>
+    </div>
+  </div>
+
+  <div class="tg-loi-nhan" id="tgLoiNhan"></div>
+
+  <!-- novalidate: de JavaScript tu bao loi trong khung chat, thay vi
+       bong bong canh bao cua trinh duyet. Bong bong do deo phong chu
+       he dieu hanh, khong theo tong mau, va o day no con chan han ham
+       kiem tra cua minh chay. -->
+  <form class="tg-nhap" id="tgBieuMau" novalidate onsubmit="guiTroGiang(event)">
+    <!-- Ma cau hoi BAT BUOC: tro giang chi giang lai cac cau on tap
+         trong he thong, khong phai mot khung chat chung. -->
+    <div class="tg-ma">
+      <label for="tgMaCau">Mã câu hỏi <span class="bat-buoc">*</span></label>
+      <input type="number" id="tgMaCau" min="1" aria-required="true" placeholder="vd: 12"
+             title="Trợ giảng chỉ giảng lại câu hỏi có trong hệ thống">
+      <span class="nho-xam">bắt buộc</span>
+    </div>
+    <div class="tg-dong">
+      <textarea id="tgNoiDung" rows="2" maxlength="1000" required
+                placeholder="Chưa hiểu chỗ nào trong câu này?"></textarea>
+      <button type="submit" id="tgGui" title="Gửi">➤</button>
+    </div>
+  </form>
+</div>
+
+<!-- cau-hinh.js phai nap TRUOC app.js: app.js doc window.CAU_HINH ngay
+     khi chay dong dau tien. -->
+<script src="cau-hinh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

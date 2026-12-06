@@ -1,0 +1,1849 @@
+/* ==================================================================
+   He thong on luyen cho sinh vien tich hop AI
+   ------------------------------------------------------------------
+   HUONG THIET KE
+   Thu dac trung nhat cua he thong nay khong phai viec lam bai trac
+   nghiem, ma la viec KIEM DUYET: moi cau hoi phai co nguon va phai
+   qua giang vien, moi tai khoan giang vien phai qua quan tri. Vi vay
+   hinh anh xuyen suot la trang so hoc lieu co con dau kiem duyet.
+
+   Mau    : muc cham lam mau chu dao; hoang yen chi dung cho diem
+            thuong va xep hang; do son chi dung cho con dau kiem duyet
+            va hanh dong xoa; xanh la chi dung cho "da duyet" va "dung".
+   Chu    : tieu de va so lieu dat bang Cambria (co san tren Windows,
+            phu du dau tieng Viet), noi dung dat bang Segoe UI.
+   Khoi   : the chi co vien chi, khong do bong dong loat. Bo goc phan
+            cap: 3px o nhap va nut, 5px the, 12px rieng hop thoai.
+   Dong   : chuyen dong chi tra loi hanh dong cua nguoi dung, va tat
+            han khi nguoi dung chon giam chuyen dong trong he dieu hanh.
+
+   Moi mau khai bao bang bien CSS nen doi tong chi can doi thuoc tinh
+   data-theme tren the <html>.
+   ================================================================== */
+
+:root {
+  /* --- Tong sang: giay nguoi, muc cham --- */
+  --nen: #ECEFE8;
+  --nen-phu: #E1E5DC;
+  --the: #FFFFFF;
+  --the-chim: #F4F6F1;
+  --vien: #D5DACE;
+  --vien-dam: #B6BDAE;
+
+  --chu: #16263C;
+  --chu-nhat: #4B5A6B;
+  --chu-mo: #7C8796;
+
+  --chinh: #23456F;
+  --chinh-dam: #16304F;
+  --chinh-nhat: #DEE5F0;
+  --chinh-chu: #FFFFFF;
+
+  --vang: #8A6113;          /* hoang yen: diem thuong, xep hang */
+  /* Vang sang, chi dung TREN NEN TOI (bia dang nhap, phan mo trang
+     cong khai). --vang o tren qua sam, dat len nen xanh dam thi
+     khong doc duoc. Mau nay co dinh o ca hai tong vi nen duoi no
+     luon toi. */
+  --vang-sang: #E4C98A;
+  --vang-nen: #F7EFDB;
+  /* --- Nen bia: phan mo dau trang cong khai, thanh tro giang AI, cac
+     mang mau dam co chu trang de len. Day KHONG duoc lay --chinh, vi o
+     tong toi --chinh la mau xanh NHAT (de doc tren nen toi) nen bia se
+     thanh xanh nhat co chu trang - choi mat va gan nhu khong doc duoc.
+     Bien nay luon la mau toi o ca hai tong. --- */
+  --bia: #23456F;
+  --bia-chu: #FFFFFF;
+  --bia-chu-mo: rgba(255, 255, 255, .84);
+  --luc: #2C6A4C;           /* da duyet, tra loi dung */
+  --luc-nen: #E1EFE5;
+  --do: #A42A2E;            /* con dau kiem duyet, hanh dong xoa */
+  --do-nen: #F8E7E5;
+  --tim: #574489;           /* noi dung do AI sinh */
+  --tim-nen: #EAE6F5;
+
+  --bong: 0 1px 0 rgba(22, 38, 60, .03);
+  --bong-cao: 0 2px 6px rgba(22, 38, 60, .1), 0 16px 40px rgba(22, 38, 60, .14);
+  --bk: 5px;
+  --bk-nho: 3px;
+
+  --chu-tieu-de: Cambria, "Noto Serif", Georgia, "Times New Roman", serif;
+  --chu-than: "Segoe UI", system-ui, -apple-system, Roboto,
+              "Helvetica Neue", Arial, sans-serif;
+  --chu-so: "Cambria Math", Cambria, Georgia, serif;
+}
+
+:root[data-theme="dark"] {
+  /* --- Tong toi: giu dung vai tro cua tung mau --- */
+  --nen: #141A22;
+  --nen-phu: #0F141B;
+  --the: #1C232D;
+  --the-chim: #232B36;
+  --vien: #2E3844;
+  --vien-dam: #44505E;
+
+  --chu: #E7EBF0;
+  --chu-nhat: #A5B1BF;
+  --chu-mo: #798694;
+
+  --chinh: #93B7E9;
+  --chinh-dam: #B7D0F6;
+  --chinh-nhat: #1E2E44;
+  --chinh-chu: #0C1626;
+
+  --vang: #D8A84B;
+  --vang-nen: #342A14;
+  --luc: #6DC392;
+  --luc-nen: #15301F;
+  --do: #E58C8C;
+  --do-nen: #3A1D1E;
+  --tim: #B0A1DE;
+  --tim-nen: #272143;
+
+  /* Tong toi lay bia sam hon han nen trang, de phan mo dau van la mot
+     mang dam chu khong sang hon phan con lai. */
+  --bia: #0D1726;
+  --bia-chu: #E7EBF0;
+  --bia-chu-mo: rgba(231, 235, 240, .72);
+
+  --bong: 0 1px 0 rgba(0, 0, 0, .2);
+  --bong-cao: 0 2px 8px rgba(0, 0, 0, .4), 0 18px 44px rgba(0, 0, 0, .45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
+body {
+  font-family: var(--chu-than);
+  background: var(--nen);
+  color: var(--chu);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-family: var(--chu-tieu-de); font-weight: 700; }
+
+::selection { background: var(--chinh); color: var(--chinh-chu); }
+
+/* Vien ro rang khi di chuyen bang ban phim */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--chinh);
+  outline-offset: 2px;
+}
+
+/* ==================================================================
+   MAN DANG NHAP
+   Nua trai la mot trang so ke o, ghi ba buoc cua quy trinh. Day dung
+   la mot chuoi tuan tu nen moi danh so.
+   ================================================================== */
+/* Khung dang nhap duoc bo lai va canh giua man hinh. Neu de hai nua
+   tu gian theo be ngang thi tren man hinh rong nua trai keo dai hang
+   nghin pixel con nua phai bi kep lai, nhin rat lech. */
+#manDangNhap {
+  min-height: 100vh; display: grid; place-items: center;
+  background: var(--nen-phu); padding: 26px;
+}
+
+.khung-dn {
+  display: flex; width: 100%; max-width: 1150px;
+  min-height: min(690px, calc(100vh - 52px));
+  background: var(--the);
+  border: 1px solid var(--vien); border-radius: 10px;
+  overflow: hidden; box-shadow: var(--bong-cao);
+}
+
+.dn-trai {
+  flex: 1 1 55%;
+  background: #11243C;
+  color: #E8EDF4;
+  padding: 42px 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Luoi o ly va duong le do cua trang vo hoc sinh */
+.dn-trai::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 25px 25px;
+  pointer-events: none;
+}
+.dn-trai::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: 46px; width: 1px;
+  background: rgba(190, 90, 86, .5);
+  pointer-events: none;
+}
+.dn-trai > * { position: relative; z-index: 1; }
+
+.dn-hieu { display: flex; align-items: center; gap: 14px; }
+.dn-hieu .bieu-tuong {
+  width: 44px; height: 44px; border-radius: 4px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .22);
+  display: grid; place-items: center;
+  font-size: 21px;
+}
+.dn-hieu .ten {
+  font-family: var(--chu-tieu-de);
+  font-size: 18px; font-weight: 700; line-height: 1.25;
+}
+.dn-hieu .truong { font-size: 13px; color: #9BB0C8; }
+
+.dn-giua { max-width: 40ch; }
+.dn-giua h1 {
+  font-size: clamp(26px, 2.3vw, 33px); line-height: 1.2;
+  letter-spacing: -.4px; margin-bottom: 16px; max-width: 21ch;
+  text-wrap: balance;
+}
+.dn-giua h1 em { font-style: italic; color: #E4C98A; }
+.dn-giua p { font-size: 15.5px; color: #BBC9DA; line-height: 1.7; max-width: 44ch; }
+
+/* Ba buoc: soan - kiem duyet - on luyen */
+.dn-diem { margin-top: 26px; display: grid; gap: 0; max-width: 44ch; }
+.dn-diem div {
+  display: flex; gap: 15px; align-items: baseline;
+  font-size: 14px; color: #CBD7E5;
+  padding: 11px 0;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+}
+.dn-diem div:last-child { border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.dn-diem span.cham {
+  font-family: var(--chu-tieu-de);
+  font-size: 19px; font-weight: 700; color: #E4C98A;
+  flex-shrink: 0; width: 19px;
+}
+
+.dn-chan { font-size: 12.5px; color: #8498AE; line-height: 1.7; }
+.dn-chan b { color: #BBC9DA; font-weight: 600; }
+
+.dn-phai {
+  flex: 1 1 45%; min-width: 0; max-width: 470px;
+  background: var(--the);
+  padding: 42px 44px;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow-y: auto; position: relative;
+  border-left: 1px solid var(--vien);
+}
+.dn-phai .nut-tron { position: absolute; top: 18px; right: 18px; }
+.dn-phai h2 { font-size: 24px; margin-bottom: 4px; }
+.dn-phai .phu { color: var(--chu-nhat); font-size: 14px; margin-bottom: 24px; }
+
+.tab-dn {
+  display: flex; margin-bottom: 18px;
+  border-bottom: 1px solid var(--vien);
+}
+.tab-dn button {
+  padding: 9px 2px; margin-right: 24px;
+  border: none; background: transparent;
+  border-bottom: 2px solid transparent;
+  cursor: pointer; font-size: 14.5px; font-weight: 600;
+  color: var(--chu-mo); font-family: inherit;
+  border-radius: 0;
+}
+.tab-dn button:hover { color: var(--chu); }
+.tab-dn button.chon { color: var(--chinh); border-bottom-color: var(--chinh); }
+
+/* Doan huong dan ngan duoi biu mau dang nhap. Khong dung the <b> dam
+   ca dong nhu mot tieu de, vi day la cau noi tiep chu khong phai mot
+   khoi rieng. */
+.dn-tro-giup {
+  margin-top: 22px; padding-top: 16px;
+  border-top: 1px solid var(--vien);
+  font-size: 12.5px; line-height: 1.75; color: var(--chu-nhat);
+}
+.dn-tro-giup b { color: var(--chu); font-weight: 600; }
+
+/* Logo tren thanh dau trang la duong dan ve trang chu. */
+#manChinh header .trai {
+  text-decoration: none; color: inherit; border-radius: var(--bk-nho);
+}
+#manChinh header .trai:hover .hieu { color: var(--chinh); }
+
+/* ================= KHUNG CHINH ================= */
+#manChinh { display: none; }
+
+/* Thanh dau cua khung da dang nhap. Dung #manChinh de khong de len
+   thanh dau trang cong khai - ca hai deu la the <header>, nen quy tac
+   tran lan lam thanh dau trang khach bi ep cao 58px va menu cua no roi
+   ra ngoai, con ten trang thi bi an mat tren dien thoai. */
+#manChinh header {
+  background: var(--the);
+  border-bottom: 1px solid var(--vien);
+  padding: 0 22px; height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 40;
+}
+#manChinh header .trai { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#manChinh header .bieu-tuong {
+  width: 32px; height: 32px; border-radius: var(--bk-nho);
+  background: var(--chinh); color: var(--chinh-chu);
+  display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+}
+#manChinh header .hieu {
+  font-family: var(--chu-tieu-de);
+  font-weight: 700; font-size: 16.5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#manChinh header .phai { display: flex; align-items: center; gap: 11px; font-size: 14px; }
+
+/* Huy hieu diem thuong dung mau hoang yen */
+.huy-hieu {
+  background: var(--vang-nen); color: var(--vang);
+  border: 1px solid var(--vang);
+  padding: 3px 11px; border-radius: var(--bk-nho);
+  font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.ten-nguoi { text-align: right; line-height: 1.3; }
+.ten-nguoi .ho-ten { font-weight: 600; font-size: 13.5px; }
+.ten-nguoi .vai-tro { font-size: 11.5px; color: var(--chu-mo); }
+
+.nut-tron {
+  width: 33px; height: 33px; border-radius: var(--bk-nho);
+  border: 1px solid var(--vien-dam);
+  background: var(--the); color: var(--chu-nhat); cursor: pointer;
+  display: grid; place-items: center; font-size: 15px; padding: 0;
+}
+button.nut-tron:hover:not(:disabled) { background: var(--the-chim); color: var(--chu); }
+
+.bo-cuc { display: flex; min-height: calc(100vh - 58px); }
+
+/* ---- Thanh dieu huong: so muc luc cua quy trinh ---- */
+#thanhDieuHuong {
+  width: 254px; flex-shrink: 0;
+  background: var(--the); border-right: 1px solid var(--vien);
+  padding: 10px 10px 28px;
+  position: sticky; top: 58px; align-self: stretch;
+  min-height: calc(100vh - 58px);
+  max-height: calc(100vh - 58px); overflow-y: auto;
+}
+#thanhDieuHuong .nhom {
+  font-family: var(--chu-tieu-de);
+  font-size: 13px; color: var(--chu-nhat);
+  padding: 18px 10px 7px; font-weight: 700;
+  border-bottom: 1px solid var(--vien); margin-bottom: 6px;
+}
+#thanhDieuHuong .nhom:first-child { padding-top: 6px; }
+#thanhDieuHuong a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--bk-nho); color: var(--chu);
+  text-decoration: none; margin-bottom: 1px; cursor: pointer;
+  font-size: 14px; user-select: none;
+}
+#thanhDieuHuong a:hover { background: var(--the-chim); }
+#thanhDieuHuong a.chon { background: var(--chinh); color: var(--chinh-chu); font-weight: 600; }
+#thanhDieuHuong a .ico { width: 16px; text-align: center; font-size: 13px; opacity: .75; }
+#thanhDieuHuong a.chon .ico { opacity: 1; }
+#thanhDieuHuong a .dem {
+  margin-left: auto; background: var(--do); color: var(--the);
+  font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: var(--bk-nho);
+  font-variant-numeric: tabular-nums;
+}
+#thanhDieuHuong a.chon .dem { background: rgba(255, 255, 255, .28); }
+
+/* Canh giua phan noi dung de tren man hinh rong khong bi don het sang
+   trai, de lai mot khoang trong lon ben phai. */
+main {
+  flex: 1; padding: 28px 36px 64px;
+  width: 100%; max-width: 1600px; min-width: 0; margin-inline: auto;
+}
+
+.dau-trang {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 16px; margin-bottom: 22px; flex-wrap: wrap;
+  padding-bottom: 14px; border-bottom: 1px solid var(--vien);
+}
+.dau-trang h2 { font-size: 26px; letter-spacing: -.3px; line-height: 1.2; }
+.dau-trang .mo-ta {
+  color: var(--chu-nhat); font-size: 14px; margin-top: 4px; max-width: 72ch;
+}
+
+/* ---- The va luoi: chi vien chi, khong do bong dong loat ---- */
+.the {
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: var(--bk); padding: 20px; margin-bottom: 16px;
+}
+.the > h3 {
+  font-size: 16px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.the.phang { box-shadow: none; }
+
+.luoi { display: grid; gap: 14px; }
+.luoi-2 { grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); }
+.luoi-3 { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); }
+/* O so lieu xep thanh hang 4 cot de khong bo lai mot o le hang */
+.luoi-4 { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); }
+@media (min-width: 900px) {
+  .luoi-4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* O so lieu doc nhu mot dong trong so diem: nhan tren, so duoi */
+.o-so {
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: var(--bk); padding: 14px 16px 16px;
+}
+.o-so .nhan {
+  font-size: 12.5px; color: var(--chu-nhat);
+  padding-bottom: 9px; margin-bottom: 9px;
+  border-bottom: 1px solid var(--vien);
+}
+.o-so .so {
+  font-family: var(--chu-so);
+  font-size: 30px; font-weight: 700; color: var(--chu); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.o-so.canh-bao { border-color: var(--vang); background: var(--vang-nen); }
+.o-so.canh-bao .so { color: var(--vang); }
+.o-so.canh-bao .nhan { color: var(--vang); border-bottom-color: var(--vang); }
+.o-so.nhan-manh { border-color: var(--chinh); }
+.o-so.nhan-manh .so { color: var(--chinh); }
+
+/* ---- Bieu mau ---- */
+label {
+  display: block; font-size: 13px; font-weight: 600;
+  margin: 14px 0 5px; color: var(--chu);
+}
+label .bat-buoc { color: var(--do); }
+input, select, textarea {
+  width: 100%; padding: 9px 11px;
+  border: 1px solid var(--vien-dam); border-radius: var(--bk-nho);
+  font-size: 14px; font-family: inherit;
+  background: var(--the); color: var(--chu);
+}
+input::placeholder, textarea::placeholder { color: var(--chu-mo); }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--chinh);
+  box-shadow: 0 0 0 3px var(--chinh-nhat);
+}
+textarea { resize: vertical; min-height: 88px; line-height: 1.6; }
+select { cursor: pointer; }
+
+.hang-kiem {
+  display: flex; align-items: center; gap: 9px;
+  margin: 11px 0; font-size: 14px; cursor: pointer; font-weight: 400;
+}
+.hang-kiem input { width: auto; cursor: pointer; accent-color: var(--chinh); }
+
+button {
+  background: var(--chinh); color: var(--chinh-chu); border: 1px solid var(--chinh);
+  padding: 8px 16px; border-radius: var(--bk-nho); cursor: pointer;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) { background: var(--chinh-dam); border-color: var(--chinh-dam); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.phu {
+  background: var(--the); color: var(--chu); border-color: var(--vien-dam);
+}
+button.phu:hover:not(:disabled) { background: var(--the-chim); border-color: var(--chu-mo); }
+button.luc { background: var(--luc); border-color: var(--luc); color: var(--the); }
+button.luc:hover:not(:disabled) { filter: brightness(.88); }
+button.do { background: var(--do); border-color: var(--do); color: var(--the); }
+button.do:hover:not(:disabled) { filter: brightness(.88); }
+button.nho { padding: 4px 10px; font-size: 12.5px; }
+button.rong { width: 100%; padding: 10px; }
+
+.hang-nut { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.hang-nut.sat { margin-top: 10px; }
+
+/* ---- Bang ---- */
+.bao-bang { overflow-x: auto; margin: 0 -20px -20px; padding: 0 20px 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td {
+  padding: 10px 11px; text-align: left;
+  border-bottom: 1px solid var(--vien); vertical-align: top;
+}
+th {
+  font-weight: 600; font-size: 12.5px; color: var(--chu-nhat);
+  white-space: nowrap; position: sticky; top: 0;
+  background: var(--the); border-bottom: 1px solid var(--vien-dam);
+}
+tbody tr:hover { background: var(--the-chim); }
+tbody tr:last-child td { border-bottom: none; }
+td.phai, th.phai { text-align: right; }
+td.giua, th.giua { text-align: center; }
+td.so-lieu { font-family: var(--chu-so); font-variant-numeric: tabular-nums; }
+
+/* ---- Nhan trang thai: chu nho, goc vuong, de doc trong bang ---- */
+.nhan {
+  display: inline-block; padding: 1px 8px; border-radius: var(--bk-nho);
+  font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.n-cho { background: var(--vang-nen); color: var(--vang); border-color: var(--vang); }
+.n-duyet { background: var(--luc-nen); color: var(--luc); border-color: var(--luc); }
+.n-tuchoi { background: var(--do-nen); color: var(--do); border-color: var(--do); }
+.n-ai { background: var(--tim-nen); color: var(--tim); border-color: var(--tim); }
+.n-xanh { background: var(--chinh-nhat); color: var(--chinh); border-color: var(--chinh); }
+.n-xam { background: var(--the-chim); color: var(--chu-nhat); border-color: var(--vien-dam); }
+
+/* ---- Con dau kiem duyet: hinh anh xuyen suot cua he thong ----
+   Chi dong o cap the (mot cau hoi, mot don xin quyen), khong dong
+   trong bang vi se lam bang kho doc. */
+.dau-moc {
+  display: inline-grid; place-items: center;
+  font-family: var(--chu-tieu-de);
+  font-size: 11px; font-weight: 700; line-height: 1.15;
+  letter-spacing: .6px; text-align: center;
+  padding: 7px 13px; border-radius: 2px;
+  transform: rotate(-4deg);
+  border: 2px solid currentColor;
+  box-shadow: inset 0 0 0 1px var(--the), inset 0 0 0 3px currentColor;
+  opacity: .9; flex-shrink: 0;
+}
+.dau-moc small { display: block; font-size: 9px; letter-spacing: .3px; font-weight: 600; }
+.dau-moc.cho { color: var(--vang); }
+.dau-moc.duyet { color: var(--luc); }
+.dau-moc.tuchoi { color: var(--do); }
+
+/* ---- Thong bao ---- */
+.thong-bao {
+  padding: 11px 14px; border-radius: var(--bk-nho); margin-bottom: 14px;
+  font-size: 13.5px; border: 1px solid transparent; line-height: 1.55;
+  border-left-width: 3px;
+}
+.tb-ok { background: var(--luc-nen); color: var(--luc); border-color: var(--luc); }
+.tb-loi { background: var(--do-nen); color: var(--do); border-color: var(--do); }
+.tb-y { background: var(--vang-nen); color: var(--vang); border-color: var(--vang); }
+.tb-tin { background: var(--chinh-nhat); color: var(--chinh); border-color: var(--chinh); }
+.thong-bao b { font-family: var(--chu-tieu-de); }
+
+.trang { display: none; }
+.trang.hien { display: block; }
+
+/* ---- Lam bai ---- */
+.dong-ho {
+  position: sticky; top: 70px; z-index: 30;
+  /* --bia chu khong phai --chinh: o tong toi --chinh la xanh NHAT, nen
+     thanh dong ho se thanh mot mang sang choi suot ca buoi lam bai. */
+  background: var(--bia); color: var(--bia-chu);
+  padding: 12px 18px; border-radius: var(--bk);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 14px; margin-bottom: 16px; box-shadow: var(--bong-cao);
+  flex-wrap: wrap;
+}
+.dong-ho .ten-de {
+  font-family: var(--chu-tieu-de); font-weight: 700; font-size: 16px;
+}
+.dong-ho .phu-de { font-size: 12.5px; opacity: .88; }
+.dong-ho .dem-gio {
+  font-family: var(--chu-so);
+  font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums;
+  letter-spacing: .5px;
+}
+.dong-ho .tien-do { font-size: 12.5px; opacity: .9; }
+.dong-ho.gap { background: var(--do); border-color: var(--do); color: var(--the); }
+.dong-ho.gap .dem-gio { animation: nhip 1s steps(2, end) infinite; }
+@keyframes nhip { 50% { opacity: .5; } }
+
+.o-cau-hoi {
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: var(--bk); padding: 19px; margin-bottom: 13px;
+}
+.o-cau-hoi .de-bai {
+  font-weight: 600; margin-bottom: 14px; line-height: 1.6;
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline;
+}
+.o-cau-hoi .de-bai .stt {
+  font-family: var(--chu-so);
+  color: var(--chinh); font-weight: 700; flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.lua-chon {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 10px 13px; border: 1px solid var(--vien);
+  border-radius: var(--bk-nho); margin-bottom: 7px; cursor: pointer;
+  font-weight: 400; font-size: 14px; line-height: 1.55;
+}
+.lua-chon:hover { background: var(--chinh-nhat); border-color: var(--chinh); }
+.lua-chon input {
+  width: auto; margin: 4px 0 0; cursor: pointer; flex-shrink: 0;
+  accent-color: var(--chinh);
+}
+.lua-chon .nhan-ky { font-weight: 700; flex-shrink: 0; font-family: var(--chu-tieu-de); }
+.lua-chon.chon { background: var(--chinh-nhat); border-color: var(--chinh); }
+.lua-chon.dung { background: var(--luc-nen); border-color: var(--luc); }
+.lua-chon.sai { background: var(--do-nen); border-color: var(--do); }
+
+.giai-thich {
+  background: var(--the-chim); border-left: 2px solid var(--chinh);
+  padding: 11px 14px; border-radius: 0 var(--bk-nho) var(--bk-nho) 0;
+  font-size: 13px; margin-top: 11px; color: var(--chu-nhat); line-height: 1.6;
+}
+
+.vach {
+  height: 7px; background: var(--nen-phu); border-radius: 2px;
+  overflow: hidden; margin-top: 5px; border: 1px solid var(--vien);
+}
+.vach > div { height: 100%; transition: width .4s ease; }
+
+.diem-to {
+  font-family: var(--chu-so);
+  font-size: 56px; font-weight: 700; color: var(--chinh);
+  text-align: center; line-height: 1.05; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Phan trang ---- */
+.phan-trang {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 16px; flex-wrap: wrap;
+  font-size: 13px; color: var(--chu-nhat);
+}
+.phan-trang .nut-trang { display: flex; gap: 4px; }
+.phan-trang button {
+  min-width: 32px; padding: 4px 9px; font-size: 13px;
+  background: var(--the); color: var(--chu); border-color: var(--vien-dam);
+  font-variant-numeric: tabular-nums;
+}
+.phan-trang button.chon {
+  background: var(--chinh); color: var(--chinh-chu); border-color: var(--chinh);
+}
+
+/* ---- Hop thoai ---- */
+.lop-phu {
+  display: none; position: fixed; inset: 0; z-index: 90;
+  background: rgba(14, 22, 34, .6);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.lop-phu.hien { display: flex; }
+.hop-thoai {
+  background: var(--the); border-radius: 12px; box-shadow: var(--bong-cao);
+  width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto;
+  border: 1px solid var(--vien);
+}
+.hop-thoai .dau {
+  padding: 17px 22px; border-bottom: 1px solid var(--vien);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px;
+  position: sticky; top: 0; background: var(--the); border-radius: 12px 12px 0 0;
+}
+.hop-thoai .dau h3 { font-size: 18px; }
+.hop-thoai .than { padding: 22px; }
+.hop-thoai .chan {
+  padding: 15px 22px; border-top: 1px solid var(--vien);
+  display: flex; gap: 8px; justify-content: flex-end;
+  position: sticky; bottom: 0; background: var(--the);
+}
+
+/* ---- Don xin quyen giang vien ---- */
+.the-don {
+  background: var(--the); border: 1px solid var(--vien);
+  border-left: 3px solid var(--vang);
+  border-radius: var(--bk); padding: 18px 20px; margin-bottom: 13px;
+}
+.the-don .dinh {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 18px; flex-wrap: wrap;
+}
+.the-don h4 { font-size: 17px; line-height: 1.3; }
+.the-don .khai-bao {
+  display: grid; gap: 10px 26px; margin-top: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  padding-top: 14px; border-top: 1px solid var(--vien);
+}
+.the-don .khai-bao dt { font-size: 12px; color: var(--chu-mo); }
+.the-don .khai-bao dd { font-size: 14px; font-weight: 600; margin-top: 1px; }
+.the-don.da-xu-ly { border-left-color: var(--vien-dam); }
+
+/* ---- Vun ---- */
+.trong {
+  text-align: center; padding: 44px 20px; color: var(--chu-nhat); font-size: 14px;
+}
+.trong .bieu-tuong-to {
+  font-size: 30px; display: block; margin-bottom: 12px; opacity: .5;
+}
+.trong b { display: block; font-family: var(--chu-tieu-de); font-size: 16px;
+           color: var(--chu); margin-bottom: 5px; }
+.nho-xam { font-size: 12.5px; color: var(--chu-mo); line-height: 1.55; }
+.gan-nhau { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.day-phai { margin-left: auto; }
+
+/* Vach ngan giua cac manh thong tin phu, thay cho dau cham giua */
+.ngat {
+  display: inline-block; width: 1px; height: .85em;
+  background: var(--vien-dam); margin: 0 9px; vertical-align: -.05em;
+}
+
+.hang-loc {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+.hang-loc label { margin-top: 0; }
+
+.danh-sach-gon { display: grid; gap: 0; }
+.muc-gon {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--vien);
+}
+.muc-gon:last-child { border-bottom: none; }
+.muc-gon:first-child { padding-top: 2px; }
+
+.chip-loc {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--chinh-nhat); color: var(--chinh);
+  border: 1px solid var(--chinh);
+  padding: 2px 9px; border-radius: var(--bk-nho); font-size: 12px; font-weight: 600;
+}
+
+/* ================= MAN HINH HEP ================= */
+@media (max-width: 1040px) {
+  #manDangNhap { display: block; padding: 0; background: var(--the); }
+  .khung-dn {
+    flex-direction: column; max-width: none; min-height: 100vh;
+    border: none; border-radius: 0; box-shadow: none;
+  }
+  .dn-trai { padding: 30px 26px 34px; flex: none; gap: 0; }
+  .dn-trai::after { left: 26px; }
+  .dn-giua { max-width: none; }
+  .dn-giua h1 { font-size: 27px; margin-bottom: 12px; }
+  .dn-giua p { font-size: 15px; }
+  .dn-diem { display: none; }
+  .dn-chan { display: none; }
+  .dn-phai {
+    flex: 1; max-width: none; padding: 30px 24px 40px;
+    border-left: none; justify-content: flex-start;
+  }
+  .dn-phai h2 { font-size: 22px; }
+}
+
+@media (max-width: 820px) {
+  .bo-cuc { flex-direction: column; }
+  #thanhDieuHuong {
+    width: 100%; position: static;
+    min-height: 0; max-height: none; align-self: auto;
+    display: flex; flex-wrap: wrap; align-items: flex-start;
+    align-content: flex-start; gap: 4px; padding: 10px;
+    border-right: none; border-bottom: 1px solid var(--vien);
+  }
+  #thanhDieuHuong .nhom {
+    width: 100%; padding: 10px 2px 4px; margin-bottom: 2px; font-size: 12.5px;
+  }
+  #thanhDieuHuong a { margin-bottom: 0; }
+  main { padding: 18px 15px 48px; }
+  #manChinh header { padding: 0 12px; gap: 10px; }
+  #manChinh header .phai { gap: 8px; }
+  #manChinh header .hieu { display: none; }
+  #manChinh header .ten-nguoi .vai-tro { display: none; }
+  #manChinh header .ten-nguoi .ho-ten {
+    max-width: 108px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .huy-hieu { padding: 2px 8px; font-size: 11.5px; }
+  .dau-trang h2 { font-size: 21px; }
+  .dau-trang { margin-bottom: 18px; }
+  .diem-to { font-size: 44px; }
+  .the { padding: 16px; }
+  .bao-bang { margin: 0 -16px -16px; padding: 0 16px 3px; }
+  .the-don { padding: 15px 16px; }
+}
+
+@media (max-width: 420px) {
+  body { font-size: 14.5px; }
+  .dn-giua h1 { font-size: 24px; }
+  .hang-nut button { flex: 1 1 auto; }
+}
+
+/* Nguoi dung chon giam chuyen dong thi tat het hieu ung */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+@media print {
+  nav, header, .hang-nut, .dong-ho { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .the, .the-don { break-inside: avoid; border-color: #999; }
+  body { background: #fff; }
+}
+
+/* Tieu de ngan cach cac khoi trong mot trang (vd trang Tro ly AI).
+   Khong dung the <h2> vi h2 danh cho tieu de trang. */
+.tieu-de-phu {
+  font-size: 15px; font-weight: 650; color: var(--chu);
+  margin: 20px 0 10px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--vien);
+}
+
+/* ================= TRO GIANG AI =================
+   Noi o goc duoi ben phai. Dung mau chinh (xanh muc) chu khong dung
+   mau noi bat khac, de no la mot phan cua he thong chu khong phai mot
+   tien ich dan vao. */
+.nut-tro-giang {
+  position: fixed; right: 22px; bottom: 22px; z-index: 60;
+  display: flex; align-items: center; gap: 9px;
+  padding: 12px 20px; border: none; border-radius: 999px;
+  background: var(--bia); color: var(--bia-chu);
+  font-family: var(--chu-tieu-de); font-size: 14px; font-weight: 600;
+  box-shadow: 0 6px 22px rgba(22, 38, 60, .28);
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+}
+.nut-tro-giang:hover {
+  transform: translateY(-2px); box-shadow: 0 10px 28px rgba(22, 38, 60, .34);
+}
+.nut-tro-giang .dau-cham {
+  width: 8px; height: 8px; border-radius: 50%; background: #7FD1A4;
+}
+
+/* Phai viet ro, neu khong `display: flex` ben duoi se de len quy tac
+   mac dinh cua trinh duyet cho thuoc tinh hidden, khien khung tang hinh
+   van nam chan tren nut bam. */
+/* Quy tac [hidden] cua trinh duyet la "display: none" o muc yeu nhat,
+   nen BAT KY lop nao cua minh dat display (vd .nut-tron la display:grid)
+   cung de bep no, va phan tu van hien du da dat hidden. Dat mot dong
+   chung o day de khong phai nho viec nay o tung cho mot. */
+[hidden] { display: none !important; }
+
+.khung-tro-giang {
+  position: fixed; right: 22px; bottom: 22px; z-index: 61;
+  width: min(410px, calc(100vw - 32px));
+  max-height: min(620px, calc(100vh - 44px));
+  display: flex; flex-direction: column;
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: var(--bk); box-shadow: 0 18px 50px rgba(16, 26, 40, .3);
+  overflow: hidden;
+}
+.tg-dau {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 13px 15px;
+  background: var(--bia); color: var(--bia-chu);
+}
+.tg-dau b { font-family: var(--chu-tieu-de); font-size: 15px; }
+/* Nut dong nam tren nen xanh dam cua thanh dau, nen phai trong suot;
+   neu de nen trang mac dinh cua .nut-tron thi no thanh mot o trang. */
+.tg-dau .nut-tron {
+  background: transparent; border-color: rgba(255, 255, 255, .35);
+  color: var(--bia-chu);
+}
+.tg-dau .nut-tron:hover {
+  background: rgba(255, 255, 255, .16); color: var(--bia-chu);
+}
+.tg-trang-thai { font-size: 12px; opacity: .85; margin-top: 2px; }
+.tg-nut-dau { display: flex; gap: 7px; flex-shrink: 0; }
+
+/* Vach ngan giua phan lich su cu va cuoc tro chuyen dang dien ra. Khong
+   co vach nay thi nguoi hoc tuong nhung cau cu la vua moi hoi xong. */
+.tg-vach {
+  display: flex; align-items: center; gap: 9px;
+  margin: 10px 2px; font-size: 11.5px; letter-spacing: .3px;
+  color: var(--chu-nhat); text-transform: uppercase;
+}
+.tg-vach::before, .tg-vach::after {
+  content: ''; flex: 1; height: 1px; background: var(--vien);
+}
+
+.tg-loi-nhan {
+  flex: 1; overflow-y: auto; padding: 14px 15px;
+  display: flex; flex-direction: column; gap: 11px;
+  background: var(--nen);
+}
+.tg-bong {
+  max-width: 86%; padding: 10px 13px; border-radius: 13px;
+  font-size: 13.5px; line-height: 1.65; white-space: pre-wrap;
+}
+.tg-bong.toi {
+  align-self: flex-end; background: var(--bia); color: var(--bia-chu);
+  border-bottom-right-radius: 4px;
+}
+.tg-bong.may {
+  align-self: flex-start; background: var(--the);
+  border: 1px solid var(--vien); border-bottom-left-radius: 4px;
+}
+.tg-bong.loi {
+  align-self: flex-start; background: #FBEAEA;
+  border: 1px solid #E3BDBD; color: #7A2225; border-bottom-left-radius: 4px;
+}
+.tg-bong .nguon {
+  display: block; margin-top: 7px; padding-top: 6px;
+  border-top: 1px solid var(--vien);
+  font-size: 11.5px; color: var(--chu-nhat);
+}
+
+.tg-nhap { padding: 11px 13px; border-top: 1px solid var(--vien); }
+.tg-ma {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  font-size: 12px; color: var(--chu-nhat);
+}
+.tg-ma input { width: 92px; padding: 5px 9px; font-size: 12.5px; }
+.tg-dong { display: flex; gap: 8px; align-items: flex-end; }
+.tg-dong textarea { flex: 1; resize: none; font-size: 13.5px; }
+.tg-dong button {
+  width: 42px; height: 42px; flex: none; border: none;
+  border-radius: var(--bk-nho); background: var(--bia); color: var(--bia-chu);
+  font-size: 15px; cursor: pointer;
+}
+.tg-dong button:disabled { opacity: .5; cursor: progress; }
+
+@media (max-width: 560px) {
+  .nut-tro-giang { right: 14px; bottom: 14px; padding: 11px 16px; }
+  .khung-tro-giang { right: 10px; left: 10px; bottom: 10px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nut-tro-giang { transition: none; }
+  .nut-tro-giang:hover { transform: none; }
+}
+
+/* Khoi huong dan gap/mo, dung cho phan lay khoa API. Dung <details> cua
+   trinh duyet nen van mo duoc khi JavaScript loi. */
+.huong-dan {
+  border: 1px solid var(--vien); border-radius: var(--bk);
+  background: var(--the-chim); padding: 0 14px; margin: 14px 0;
+}
+.huong-dan > summary {
+  cursor: pointer; padding: 12px 0; font-weight: 600;
+  font-family: var(--chu-tieu-de); font-size: 13.5px; color: var(--chinh);
+}
+.huong-dan > summary:hover { text-decoration: underline; }
+.huong-dan ol { margin: 4px 0 12px; padding-left: 22px; }
+.huong-dan li { margin-bottom: 7px; line-height: 1.65; }
+.huong-dan p { margin: 10px 0 14px; }
+
+/* ================= TRANG CÔNG KHAI =================
+   Khach chua dang nhap xem trang nay. Dung lai dung bang mau va kieu
+   chu cua phan ben trong, de luc dang nhap xong khong thay nhu buoc
+   sang mot trang web khac. */
+#manKhach { display: none; }
+body.khoa-cuon { overflow: hidden; }
+
+.dau-khach {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 14px 26px;
+  background: var(--the); border-bottom: 1px solid var(--vien);
+  position: sticky; top: 0; z-index: 30;
+}
+.dau-khach .trai {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none; color: inherit;
+}
+.dau-khach .bieu-tuong { font-size: 24px; line-height: 1; }
+.dau-khach .bieu-tuong img { height: 34px; width: auto; display: block; }
+.dau-khach .hieu b {
+  display: block; font-family: var(--chu-tieu-de); font-size: 15px;
+}
+.dau-khach .hieu small { color: var(--chu-nhat); font-size: 12px; }
+.dau-khach .phai { display: flex; align-items: center; gap: 10px; }
+
+.khach-mo {
+  background: var(--bia); color: var(--bia-chu);
+  padding: 76px 26px 84px;
+  /* Luoi mo giong tam bia bai bao cao, de trang chu va san pham cung
+     mot ngon ngu thi giac. */
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+.khach-trong { max-width: 1600px; margin-inline: auto; }
+.khach-mo h1 {
+  font-family: var(--chu-tieu-de); font-weight: 700;
+  font-size: clamp(30px, 4.2vw, 52px); line-height: 1.22;
+  margin: 0 0 18px; max-width: 18em; color: var(--bia-chu);
+}
+.khach-mo h1 em { color: var(--vang-sang); font-style: italic; }
+.khach-mo .dan {
+  font-size: 16.5px; line-height: 1.75; max-width: 46em;
+  color: var(--bia-chu-mo); margin: 0 0 26px;
+}
+.khach-mo .hang-nut { gap: 12px; }
+/* Nut chinh nam tren nen xanh dam cua phan mo dau, neu de mau chinh thi
+   xanh chong xanh, gan nhu khong nhin thay. Dung mau nhan vang. */
+.khach-mo .hang-nut button:not(.phu) {
+  /* Chu mau muc co dinh, khong dung bien: nen vang luon sang o ca hai
+     tong nen chu phai luon toi, neu lay bien thi o tong toi se thanh
+     chu sang tren nen sang. */
+  background: var(--vang-sang); color: #16263C;
+  border-color: var(--vang-sang); font-weight: 650;
+}
+.khach-mo .hang-nut button:not(.phu):hover { filter: brightness(1.07); }
+.khach-mo .hang-nut .phu {
+  background: transparent; color: var(--bia-chu);
+  border-color: rgba(255,255,255,.4);
+}
+.khach-mo .hang-nut .phu:hover { background: rgba(255,255,255,.12); }
+
+.khach-than {
+  max-width: 1600px; margin: -34px auto 0; padding: 0 26px 60px;
+  position: relative; z-index: 1;
+}
+.khach-muc {
+  font-family: var(--chu-tieu-de); font-size: 21px;
+  margin: 46px 0 16px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--vien);
+}
+.khach-chu-thich {
+  color: var(--chu-nhat); font-size: 13.5px; margin: -6px 0 16px;
+  max-width: 62em;
+}
+.khach-buoc .the { position: relative; padding-top: 26px; }
+.khach-buoc .so-buoc {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--chinh-nhat); color: var(--chinh);
+  font-family: var(--chu-tieu-de); font-weight: 700; margin-bottom: 10px;
+}
+.khach-buoc h3 { margin: 0 0 8px; font-size: 16px; }
+.khach-buoc p { margin: 0; color: var(--chu-nhat); line-height: 1.7; }
+
+.khach-chuong {
+  margin: 10px 0 0; padding-left: 20px;
+  color: var(--chu-nhat); font-size: 13px; line-height: 1.85;
+}
+.khach-cau { margin-bottom: 14px; }
+.khach-cau .de-bai { font-weight: 600; margin: 10px 0 12px; line-height: 1.6; }
+.khach-dap-an {
+  margin: 0 0 14px; padding-left: 22px; line-height: 2;
+  color: var(--chu-nhat);
+}
+.nhan-hang { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.khach-ket {
+  margin-top: 54px; padding: 40px 32px; text-align: center;
+  background: var(--the-chim); border: 1px solid var(--vien);
+  border-radius: var(--bk);
+}
+.khach-ket h2 { font-family: var(--chu-tieu-de); margin: 0 0 10px; }
+.khach-ket p {
+  color: var(--chu-nhat); max-width: 52em; margin: 0 auto 20px;
+  line-height: 1.75;
+}
+.khach-ket .hang-nut { justify-content: center; }
+
+.chan-khach {
+  text-align: center; padding: 28px 26px 40px;
+  color: var(--chu-nhat); font-size: 12.5px; line-height: 1.9;
+  border-top: 1px solid var(--vien);
+}
+
+/* ---- Hộp thoại đăng nhập / đăng ký ---- */
+#lopPhuDN {
+  display: none; position: fixed; inset: 0; z-index: 80;
+  background: rgba(14, 22, 36, .55);
+  padding: 24px; overflow-y: auto;
+}
+#lopPhuDN.hien { display: flex; align-items: flex-start; justify-content: center; }
+.hop-dn {
+  position: relative; width: min(470px, 100%); margin: auto;
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: var(--bk); padding: 30px 30px 26px;
+  box-shadow: 0 24px 70px rgba(10, 18, 30, .4);
+}
+.hop-dn .dong-hop { position: absolute; top: 14px; right: 14px; }
+.hop-dn h2 { font-family: var(--chu-tieu-de); margin: 0 0 4px; font-size: 21px; }
+
+@media (max-width: 760px) {
+  .dau-khach { padding: 10px 14px; gap: 10px; }
+  /* Ten truong xuong dong thu hai bi bo di cho do chat, nhung ten he
+     thong thi giu: logo khong thay duoc ten. */
+  .dau-khach .hieu small { display: none; }
+  .dau-khach .hieu b { font-size: 13px; line-height: 1.3; }
+  /* Ten he thong co gian va cat bot neu dai, de ba nut con nam cung
+     hang - bot duoc mot hang trong thanh dau vôn da phai cong them
+     hang menu. */
+  .dau-khach .trai { gap: 9px; min-width: 0; flex: 0 1 auto; }
+  .dau-khach .hieu {
+    min-width: 0; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .dau-khach .phai { gap: 7px; }
+  .dau-khach .phai button { padding: 7px 11px; font-size: 13px; }
+  .khach-mo { padding: 48px 16px 60px; }
+  .khach-than { padding: 0 16px 44px; }
+  .khach-ket { padding: 30px 18px; }
+}
+
+/* Cho dat logo truong. Anh cao bang dong chu, giu ti le goc. Neu khong
+   co tep logo-truong.png thi JavaScript thay bang bieu tuong sach, nen
+   quy tac nay chi ap dung khi that su co anh. */
+/* logo.png da duoc cat sat vanh con dau va khoet trong suot bon goc, nen
+   o day khong can bo tron hay lot nen trang nua - dat thang len nen nao
+   cung dung. Tep goc logo-truong.png van giu nguyen, khong dung toi. */
+header .trai .bieu-tuong img,
+.dau-khach .bieu-tuong img {
+  height: 38px; width: 38px; display: block; object-fit: contain;
+}
+.dau-khach .bieu-tuong { display: flex; align-items: center; }
+/* O bieu tuong trong thanh dau cua khung chinh von la mot o vuong mau
+   xanh dung cho ky tu du phong. Co logo that roi thi bo nen di, neu
+   khong con dau nam tren mot o vuong xanh. */
+#manChinh header .bieu-tuong:has(img) {
+  background: none; width: 38px; height: 38px;
+}
+
+/* Bo cuc hai cot: cot chinh rong, cot phu hep dung cho thong tin ben le.
+   Dung cho trang Tao de thi va Bang xep hang - nhung trang truoc day chi
+   co mot cot hep roi bo trong nua man hinh ben phai. */
+.luoi.cot-chinh-phu {
+  display: grid; gap: 16px; align-items: start;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+@media (max-width: 1000px) {
+  /* minmax(0, 1fr) chu khong phai 1fr: `1fr` co kich thuoc toi thieu
+     la `auto`, nen mot bang ben trong rong hon man hinh se keo ca cot
+     gian ra va trang tran ngang. minmax(0, …) cho phep cot hep hon
+     noi dung, phan thua thi cuon trong .bao-bang. */
+  .luoi.cot-chinh-phu { grid-template-columns: minmax(0, 1fr); }
+}
+.cot-chinh-phu > div > .the + .the { margin-top: 16px; }
+
+.ds-gon { margin: 8px 0 0; padding-left: 20px; line-height: 1.8; }
+.ds-gon li { margin-bottom: 8px; color: var(--chu-nhat); }
+.ds-gon b { color: var(--chu); }
+
+/* Bang xem truoc so cau kha dung khi tao de */
+.hang-chuong {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 7px 0; border-bottom: 1px dashed var(--vien); font-size: 13.5px;
+}
+.hang-chuong:last-child { border-bottom: none; }
+.hang-chuong .so { font-family: var(--chu-so); font-weight: 600; }
+.hang-chuong.thieu .so { color: var(--do); }
+
+/* Trang thai rong co loi di tiep. Mot dong chu "Chua co du lieu" khong
+   giup gi: nguoi dung van khong biet lam gi tiep. Moi khoi rong deu phai
+   giai thich ngan gon vi sao trong va cho mot nut bam. */
+.trong-rong {
+  text-align: center; padding: 42px 24px; color: var(--chu-nhat);
+}
+.trong-rong .bieu-tuong-to {
+  display: block; font-size: 34px; opacity: .4; margin-bottom: 12px;
+}
+.trong-rong p {
+  margin: 0 auto 16px; max-width: 42em; line-height: 1.75;
+}
+.trong-rong button { margin: 0 4px; }
+
+/* ==================================================================
+   THÔNG BÁO VÀ HỘP HỎI TỰ VẼ
+   ------------------------------------------------------------------
+   Thay cho alert() va confirm() cua trinh duyet. Hai hop thoai do deo
+   ten mien that len dau ("127.0.0.1:8000 cho biet"), dung phong chu
+   cua he dieu hanh, khong theo tong mau va khong tat duoc - nhin vao
+   la biet trang web khong tu lo duoc phan nay.
+   ================================================================== */
+#oDaiBang {
+  position: fixed; top: 14px; right: 14px; z-index: 120;
+  display: flex; flex-direction: column; gap: 9px;
+  width: min(380px, calc(100vw - 28px)); pointer-events: none;
+}
+.dai-bang {
+  pointer-events: auto;
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 12px 12px 13px;
+  background: var(--the); color: var(--chu);
+  border: 1px solid var(--vien); border-left: 3px solid var(--chinh);
+  border-radius: var(--bk); box-shadow: var(--bong-cao);
+  font-size: 13.5px; line-height: 1.55;
+  animation: dai-bang-vao .22s ease-out;
+}
+@keyframes dai-bang-vao {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.dai-bang.di { opacity: 0; transform: translateX(14px); transition: .2s; }
+.dai-bang .db-ky {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; margin-top: 1px;
+  font-size: 12px; font-weight: 700; line-height: 1;
+}
+.dai-bang .db-chu { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dai-bang .db-dong {
+  flex: none; border: none; background: none; cursor: pointer;
+  color: var(--chu-mo); font-size: 13px; padding: 0 2px; line-height: 1;
+}
+button.db-dong:hover:not(:disabled) { background: none; color: var(--chu); }
+.db-ok  { border-left-color: var(--luc); }
+.db-ok  .db-ky { background: var(--luc-nen); color: var(--luc); }
+.db-loi { border-left-color: var(--do); }
+.db-loi .db-ky { background: var(--do-nen); color: var(--do); }
+.db-y   { border-left-color: var(--vang); }
+.db-y   .db-ky { background: var(--vang-nen); color: var(--vang); }
+
+.lop-hoi {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(14, 22, 34, .62);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  animation: lop-hoi-vao .15s ease-out;
+}
+@keyframes lop-hoi-vao { from { opacity: 0; } to { opacity: 1; } }
+.hop-hoi {
+  width: 100%; max-width: 430px;
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: 12px; box-shadow: var(--bong-cao); padding: 24px 24px 18px;
+}
+.hop-hoi h3 { font-size: 17px; margin-bottom: 8px; }
+.hop-hoi p {
+  color: var(--chu-nhat); line-height: 1.65; font-size: 14px;
+  margin-bottom: 18px;
+}
+.hop-hoi .hang-nut { justify-content: flex-end; margin: 0; }
+/* Nut cho hanh dong khong hoan lai duoc phai nhin ra ngay la khac */
+button.nguy-hiem {
+  background: var(--do); border-color: var(--do); color: #fff;
+}
+button.nguy-hiem:hover { filter: brightness(1.08); }
+
+/* ==================================================================
+   Ô MẬT KHẨU CÓ CON MẮT, CHÚ THÍCH NHỎ, LIÊN KẾT DẠNG NÚT
+   ================================================================== */
+.o-mat-khau { position: relative; display: block; }
+.o-mat-khau input { padding-right: 42px; width: 100%; }
+.mat-nhin {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 30px; padding: 0;
+  border: none; background: none; cursor: pointer;
+  font-size: 14px; line-height: 1; color: var(--chu-nhat);
+  display: grid; place-items: center; border-radius: var(--bk-nho);
+}
+button.mat-nhin:hover:not(:disabled) { background: var(--the-chim); color: var(--chu); }
+
+/* Chu thich duoi o nhap: noi ro dieu kien TRUOC khi nguoi dung go sai
+   roi bi bao loi, thay vi de ho doan. */
+small.goi-y {
+  display: block; color: var(--chu-mo); font-size: 12.5px;
+  line-height: 1.55; margin: 5px 0 12px;
+}
+small.goi-y:last-child { margin-bottom: 0; }
+
+/* Lien ket phu trong bieu mau (Quen mat khau, Quay lai) */
+button.lien-ket {
+  background: none; border: none; padding: 4px 0; cursor: pointer;
+  color: var(--chinh); font-size: 13.5px; font-family: inherit;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+button.lien-ket:hover:not(:disabled) { background: none; color: var(--chinh-dam); }
+
+.muc-phu {
+  font-family: var(--chu-tieu-de); font-size: 17px;
+  margin: 26px 0 12px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--vien);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dai-bang, .lop-hoi { animation: none; }
+}
+
+/* ==================================================================
+   TRANG CÔNG KHAI: MENU VÀ CÁC KHỐI NỘI DUNG
+   ------------------------------------------------------------------
+   Truoc day trang nay la mot cuon giay dai khong co moc nao: nguoi xem
+   khong biet ben duoi con gi, cung khong nhay thang toi muc minh can.
+   Menu o thanh dau va vien quanh tung khoi la hai thu giai quyet viec
+   do, va cung lam trang giong phan da dang nhap hon.
+   ================================================================== */
+.menu-khach {
+  display: flex; align-items: center; gap: 2px;
+  flex: 1; justify-content: center; min-width: 0;
+}
+.menu-khach a {
+  padding: 7px 13px; border-radius: var(--bk-nho);
+  color: var(--chu-nhat); text-decoration: none;
+  font-size: 13.5px; white-space: nowrap;
+}
+.menu-khach a:hover { background: var(--the-chim); color: var(--chu); }
+.menu-khach a.chon {
+  color: var(--chinh); font-weight: 600; background: var(--chinh-nhat);
+}
+
+.khach-nhan {
+  font-size: 12.5px; letter-spacing: .11em; text-transform: uppercase;
+  color: var(--bia-chu-mo); margin-bottom: 14px; font-weight: 600;
+}
+
+.khoi-khach {
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: var(--bk); padding: 4px 26px 28px;
+  margin-top: 26px;
+}
+/* Tieu de muc nam trong khoi thi khong can them vien ngang nua, da co
+   vien cua chinh khoi lam ranh gioi roi. */
+.khoi-khach > .khach-muc { margin-top: 30px; }
+/* Cac the con nam trong khoi thi lay nen chim, neu khong the trang
+   nam tren khoi trang se khong con duong vien nao nhin thay. */
+.khoi-khach .the { background: var(--the-chim); }
+
+@media (max-width: 1100px) {
+  .menu-khach { display: none; }
+}
+@media (max-width: 640px) {
+  .khoi-khach { padding: 4px 16px 22px; }
+}
+
+/* Cot thao tac trong bang quan tri co toi bon nut. Cho chung xuong dong
+   thay vi ep bang rong ra ngoai man hinh. */
+td.hang-thao-tac {
+  display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end;
+}
+
+/* ==================================================================
+   TRANG CÔNG KHAI — CÁC MỤC, BĂNG CHUYỀN, HIỆU ỨNG
+   ================================================================== */
+
+/* --- Menu: moi muc la mot trang rieng, nen nut phai nhin ra duoc dang
+   o muc nao. Gach duoi chay theo thay vi chi doi mau. --- */
+.menu-khach button {
+  position: relative;
+  padding: 8px 15px 9px; border: none; background: none; cursor: pointer;
+  color: var(--chu-nhat); font-family: inherit; font-size: 13.5px;
+  white-space: nowrap; border-radius: var(--bk-nho);
+  transition: color .18s, background .18s;
+}
+.menu-khach button::after {
+  content: ''; position: absolute; left: 15px; right: 15px; bottom: 2px;
+  height: 2px; border-radius: 2px; background: var(--chinh);
+  transform: scaleX(0); transform-origin: center;
+  transition: transform .22s cubic-bezier(.3, .8, .4, 1);
+}
+.menu-khach button:hover:not(:disabled) { color: var(--chu); background: var(--the-chim); }
+.menu-khach button.chon { color: var(--chinh); font-weight: 600; background: none; }
+.menu-khach button.chon::after { transform: scaleX(1); }
+
+/* Doi muc: noi len mot chut cho nguoi dung thay la trang da doi, chu
+   khong phai noi dung tu nhien nhay sang thu khac. */
+.muc-khach.vao { animation: muc-vao .3s cubic-bezier(.22, .8, .3, 1); }
+@keyframes muc-vao {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.dau-muc {
+  font-family: var(--chu-tieu-de); font-size: 30px;
+  margin: 34px 0 6px; letter-spacing: -.01em;
+}
+.dau-muc-dan {
+  color: var(--chu-nhat); font-size: 15px; line-height: 1.7;
+  max-width: 62ch; margin-bottom: 26px;
+}
+
+/* --- Hien dan khi cuon toi --- */
+.hien-dan {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity .5s ease-out, transform .5s cubic-bezier(.22, .8, .3, 1);
+}
+.hien-dan.da-hien { opacity: 1; transform: none; }
+
+/* --- The nhac len khi re chuot --- */
+.khach-than .the,
+.khoi-khach .the {
+  transition: transform .2s cubic-bezier(.22, .8, .3, 1),
+              box-shadow .2s, border-color .2s;
+}
+.khach-than .the:hover,
+.khoi-khach .the:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--bong-cao); border-color: var(--chinh-nhat);
+}
+
+/* Luoi tinh nang: dung HAI cot, khong dung auto-fit. Tam the moi ma
+   de auto-fit thi man hinh rong be thanh bon cot hep, chu chay thanh
+   cot bao dien thoai. */
+@media (min-width: 980px) {
+  .luoi.the-tinh-nang { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Ky hieu tron o goc trai */
+.the-tinh-nang .the { padding-left: 64px; position: relative; }
+.the-tinh-nang .tn-ky {
+  position: absolute; left: 18px; top: 20px;
+  width: 32px; height: 32px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 15px;
+  background: var(--chinh-nhat); color: var(--chinh);
+}
+
+/* ==================================================================
+   BĂNG CHUYỀN GIỚI THIỆU
+   ------------------------------------------------------------------
+   Cac trang chong len nhau o cung mot cho (grid mot o), trang dang xem
+   thi hien, cac trang kia trong suot va khong bam duoc. Lam theo kieu
+   nay thi khung khong co giat chieu cao khi doi trang, va khong can do
+   be rong de truot ngang.
+   ================================================================== */
+.bang-chay {
+  margin-top: 30px;
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: var(--bk); overflow: hidden;
+}
+.bc-khung { display: grid; }
+.bc-trang {
+  grid-area: 1 / 1;                 /* moi trang nam chong len nhau */
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 30px; align-items: center; padding: 34px 32px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity .45s ease, transform .45s cubic-bezier(.22, .8, .3, 1),
+              visibility .45s;
+}
+.bc-trang.hien {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+}
+.bc-the-loai {
+  display: inline-block; margin-bottom: 11px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--chinh);
+  background: var(--chinh-nhat); padding: 4px 10px; border-radius: 999px;
+}
+.bc-chu h3 {
+  font-family: var(--chu-tieu-de); font-size: 22px; line-height: 1.35;
+  margin-bottom: 11px; letter-spacing: -.01em;
+}
+.bc-chu p { color: var(--chu-nhat); line-height: 1.75; font-size: 14.5px; }
+
+.bc-dieu-khien {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 20px 18px; justify-content: center;
+}
+.bc-mui {
+  width: 32px; height: 32px; flex: none; padding: 0;
+  border: 1px solid var(--vien); background: var(--the);
+  border-radius: 50%; cursor: pointer;
+  color: var(--chu-nhat); font-size: 17px; line-height: 1;
+  display: grid; place-items: center;
+}
+button.bc-mui:hover:not(:disabled) {
+  background: var(--the-chim); border-color: var(--chinh); color: var(--chinh);
+}
+.bc-cham-day { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+/* Cham mang luon ten cua trang: nguoi dung biet minh sap nhay toi dau
+   thay vi bam vao mot dau cham vo danh. */
+.bc-cham {
+  border: 1px solid var(--vien); background: var(--the-chim);
+  color: var(--chu-mo); cursor: pointer;
+  font-family: inherit; font-size: 12px; line-height: 1;
+  padding: 7px 12px; border-radius: 999px;
+  transition: background .2s, color .2s, border-color .2s;
+}
+button.bc-cham:hover:not(:disabled) {
+  background: var(--the-chim); color: var(--chu); border-color: var(--chinh-nhat);
+}
+.bc-cham.chon,
+button.bc-cham.chon:hover:not(:disabled) {
+  background: var(--chinh); border-color: var(--chinh);
+  color: var(--chinh-chu); font-weight: 600;
+}
+
+/* --- Ảnh mô phỏng một màn hình thật của hệ thống --- */
+.mo-phong {
+  background: var(--nen); border: 1px solid var(--vien);
+  border-radius: 10px; overflow: hidden; box-shadow: var(--bong-cao);
+  font-size: 12.5px;
+}
+.mp-dau {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 12px; background: var(--the-chim);
+  border-bottom: 1px solid var(--vien);
+}
+.mp-cham {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--vien); flex: none;
+}
+.mp-ten {
+  margin-left: 6px; font-weight: 600; color: var(--chu-nhat);
+  font-size: 11.5px; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-gio {
+  margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700;
+  color: var(--do); font-size: 12px;
+}
+.mp-den { margin-left: auto; color: var(--luc); font-size: 9px; }
+.mp-than { padding: 13px; display: flex; flex-direction: column; gap: 8px; }
+.mp-giua { gap: 12px; }
+.mp-nhan, .mp-nho {
+  font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--chu-mo); font-weight: 600;
+}
+.mp-o-van {
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: 7px; padding: 9px 10px; color: var(--chu-nhat);
+  line-height: 1.6; font-size: 12px;
+}
+.mp-hang-nut { display: flex; align-items: center; gap: 8px; }
+.mp-nut {
+  background: var(--chinh); color: var(--chinh-chu);
+  padding: 5px 11px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+}
+.mp-nut.luc { background: var(--luc); color: #fff; }
+.mp-nut.vien {
+  background: none; border: 1px solid var(--vien); color: var(--chu-nhat);
+  font-weight: 500;
+}
+.mp-ket { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.mp-dong {
+  display: flex; gap: 7px; align-items: baseline;
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: 6px; padding: 7px 9px; color: var(--chu); font-size: 12px;
+}
+.mp-ky { color: var(--chinh); font-size: 10px; flex: none; }
+.mp-dong.mo, .mp-the.mo, .mp-dap-an.mo { opacity: .45; }
+.mp-the {
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: 7px; padding: 10px; display: flex;
+  flex-direction: column; gap: 6px;
+}
+.mp-cau { font-weight: 600; line-height: 1.5; color: var(--chu); }
+.mp-nguon { font-size: 11px; color: var(--chu-mo); font-style: italic; }
+.mp-dap-an {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--the); border: 1px solid var(--vien);
+  border-radius: 6px; padding: 8px 10px; color: var(--chu-nhat);
+}
+.mp-o {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid var(--vien); flex: none;
+}
+.mp-dap-an.chon {
+  border-color: var(--chinh); background: var(--chinh-nhat);
+  color: var(--chinh-dam); font-weight: 600;
+}
+.mp-dap-an.chon .mp-o {
+  border-color: var(--chinh); background: var(--chinh);
+  box-shadow: inset 0 0 0 2px var(--the);
+}
+.mp-diem {
+  display: flex; align-items: baseline; gap: 10px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--vien);
+}
+.mp-diem b {
+  font-family: var(--chu-tieu-de); font-size: 34px; line-height: 1;
+  color: var(--chinh);
+}
+.mp-diem span { color: var(--chu-mo); font-size: 12px; }
+.mp-thanh { display: flex; flex-direction: column; gap: 7px; }
+.mp-muc {
+  display: grid; grid-template-columns: 62px 1fr 34px;
+  align-items: center; gap: 9px; font-size: 11.5px; color: var(--chu-nhat);
+}
+.mp-muc i {
+  height: 6px; border-radius: 3px; background: var(--vien);
+  position: relative; overflow: hidden;
+}
+.mp-muc i::after {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p);
+  background: var(--luc); border-radius: 3px;
+}
+.mp-muc.yeu i::after { background: var(--do); }
+.mp-muc b { text-align: right; font-variant-numeric: tabular-nums; }
+.mp-muc.yeu b { color: var(--do); }
+.mp-mach {
+  background: var(--vang-nen); border: 1px solid var(--vang);
+  color: var(--vang); border-radius: 7px; padding: 8px 10px; font-size: 11.5px;
+}
+.mp-bong {
+  border-radius: 10px; padding: 9px 11px; line-height: 1.6;
+  font-size: 12px; max-width: 86%;
+}
+.mp-bong.toi {
+  align-self: flex-end; background: var(--chinh);
+  color: var(--chinh-chu); border-bottom-right-radius: 3px;
+}
+.mp-bong.ai {
+  align-self: flex-start; background: var(--the);
+  border: 1px solid var(--vien); color: var(--chu-nhat);
+  border-bottom-left-radius: 3px;
+}
+/* Con tro nhay o cuoi cau tra loi: nhac lai rang AI tra loi chay chu */
+.mp-con-tro {
+  display: inline-block; width: 2px; height: 12px; margin-left: 2px;
+  background: var(--chinh); vertical-align: -2px;
+  animation: nhay-con-tro 1.1s steps(1) infinite;
+}
+@keyframes nhay-con-tro { 0%, 50% { opacity: 1 } 50.01%, 100% { opacity: 0 } }
+
+@media (max-width: 900px) {
+  .bc-trang { grid-template-columns: 1fr; gap: 22px; padding: 26px 20px; }
+  .bc-hinh { order: -1; }          /* hinh len tren tren dien thoai */
+  .dau-muc { font-size: 25px; }
+}
+@media (max-width: 1100px) {
+  /* Menu khong du cho tren thanh dau thi xuong mot hang rieng, chu
+     khong bien mat: bo no di thi khach khong vao duoc cac muc khac.
+
+     Dung luoi chu khong phai flex-wrap. Voi flex-wrap, mot muc khong
+     vua la XUONG DONG chu khong co lai, nen ten he thong day ba cai
+     nut xuong hang thu ba. Luoi thi cot dau co gian duoc, ten tu cat
+     bot va thanh dau chi con hai hang. */
+  .dau-khach {
+    display: grid; gap: 4px 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "trai phai" "menu menu";
+    align-items: center;
+  }
+  .dau-khach .trai { grid-area: trai; min-width: 0; }
+  .dau-khach .phai { grid-area: phai; }
+  .menu-khach {
+    grid-area: menu;
+    display: flex; width: 100%; justify-content: flex-start;
+    overflow-x: auto; scrollbar-width: none;
+    border-top: 1px solid var(--vien); padding-top: 5px; margin-top: 3px;
+  }
+  .menu-khach::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hien-dan { opacity: 1; transform: none; transition: none; }
+  .bc-trang { transition: opacity .01s; }
+  .muc-khach.vao { animation: none; }
+  .mp-con-tro { animation: none; }
+  .khach-than .the:hover, .khoi-khach .the:hover { transform: none; }
+}
+
+/* ==================================================================
+   NHỊP LÀM BÀI VÀ MÀN KẾT QUẢ
+   ------------------------------------------------------------------
+   Ngoi lam hai muoi cau tren mot trang khong phan hoi gi thi rat de
+   chan. Nhung thu duoi day deu nho va nhanh, khong co gi nhay mua:
+   muc dich la nguoi hoc luon thay minh dang di toi dau, chu khong
+   phai de trang web trong cho vui mat.
+   ================================================================== */
+
+/* --- Thanh tiến độ trong đồng hồ làm bài --- */
+.dong-ho .dh-trai { flex: 1 1 260px; min-width: 0; }
+.dong-ho .dh-phai { text-align: right; flex: none; }
+.rt-vach {
+  height: 5px; border-radius: 3px; margin-top: 9px;
+  background: rgba(255, 255, 255, .25); overflow: hidden;
+}
+.rt-vach > div {
+  height: 100%; width: 0; border-radius: 3px;
+  background: var(--bia-chu);
+  transition: width .45s cubic-bezier(.22, .8, .3, 1), background .3s;
+}
+/* Tra loi het thi thanh doi mau - mot dau hieu nhin la biet, khong
+   can doc chu. */
+.rt-vach > div.du { background: var(--luc); }
+
+/* Hai muc canh bao thoi gian. Duoi 5 phut: doi sang vang de nguoi lam
+   bat dau de y. Duoi 1 phut: do va nhap nhay. Chi mot muc thi hoac la
+   doa qua som, hoac la bao qua muon. */
+.dong-ho.sap-het {
+  background: var(--vang); border-color: var(--vang); color: #2A2008;
+}
+.dong-ho.sap-het .rt-vach { background: rgba(0, 0, 0, .18); }
+.dong-ho.sap-het .rt-vach > div { background: #2A2008; }
+.dong-ho.sap-het .rt-vach > div.du { background: #1C4E2A; }
+.dong-ho,
+.dong-ho .dem-gio { transition: background .4s, border-color .4s, color .4s; }
+
+/* --- Bấm chọn đáp án --- */
+.lua-chon {
+  transition: background .15s, border-color .15s, transform .12s;
+}
+.lua-chon:active { transform: scale(.995); }
+/* Nhun mot cai rat nhanh khi vua chon, de thao tac co cam giac an tay */
+.lua-chon.vua-chon { animation: nhun-chon .18s ease-out; }
+@keyframes nhun-chon {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+/* Cau da tra loi co mot vach mo ben trai: cuon nhanh qua bai la thay
+   ngay con cau nao chua dung toi. */
+.o-cau-hoi { border-left: 3px solid transparent; transition: border-color .25s; }
+.o-cau-hoi.da-lam { border-left-color: var(--chinh); }
+
+/* --- Vòng điểm ở màn kết quả --- */
+.o-ket-qua { text-align: center; }
+.kq-vong {
+  position: relative; width: 150px; height: 150px; margin: 4px auto 0;
+}
+.kq-vong svg {
+  width: 100%; height: 100%; transform: rotate(-90deg);  /* bat dau tu dinh */
+}
+.kq-vong circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+.kq-nen { stroke: var(--vien); }
+.kq-chay { transition: stroke-dashoffset 1.1s cubic-bezier(.22, .8, .3, 1); }
+.kq-giua {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1px;
+}
+.kq-giua .diem-to { font-size: 40px; line-height: 1; }
+.kq-nhan {
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--chu-mo); font-weight: 600;
+}
+.kq-loi {
+  margin: 14px auto 0; max-width: 46ch;
+  font-size: 14.5px; line-height: 1.65; color: var(--chu);
+}
+
+/* Thanh theo chuong moc len tu 0 */
+.vach > div.vach-chay {
+  transition: width .7s cubic-bezier(.22, .8, .3, 1);
+}
+
+/* --- Nút bấm có phản hồi khi nhấn ---
+   Chi ap dung cho nut co chu. Nut chi co mot bieu tuong (con mat, mui
+   ten bang chuyen, nut dong thong bao, nut doi tong) thi KHONG dich:
+   o co 30px, dich 1px la mot cai giat rat ro, trong nhu loi hon la
+   phan hoi. */
+button:not(:disabled):active { transform: translateY(1px); }
+button.mat-nhin:active, button.nut-tron:active, button.bc-mui:active,
+button.db-dong:active, button.lien-ket:active, button.bc-cham:active,
+.menu-khach button:active { transform: none; }
+button { transition: background .15s, border-color .15s, color .15s,
+                     transform .08s, box-shadow .15s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-vach > div, .kq-chay, .vach > div.vach-chay,
+  .o-cau-hoi, .dong-ho, .dong-ho .dem-gio { transition: none; }
+  .lua-chon.vua-chon { animation: none; }
+  .lua-chon:active, button:not(:disabled):active { transform: none; }
+  .dong-ho.gap .dem-gio { animation: none; }
+}
+
+/* Bang quy doi diem thuong: ba dong so, de so thang hang ben phai thay
+   vi giau trong mot gach dau dong. */
+/* width:100% + chu xuong dong: khong co hai thu nay thi tren dien thoai
+   bang nay day ca trang Xep hang tran ngang ra ngoai man hinh. */
+.bang-diem-thuong { width: 100%; table-layout: fixed; }
+.bang-diem-thuong td {
+  padding: 7px 0; font-size: 13.5px;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.bang-diem-thuong tr + tr td { border-top: 1px solid var(--vien); }
+.bang-diem-thuong td.phai { color: var(--luc); white-space: nowrap; }
+
+/* ==================================================================
+   PHẦN MỞ ĐẦU GỌN LẠI
+   ------------------------------------------------------------------
+   Truoc day phan mo dau la mot khoi xanh cao gan nua man hinh chi de
+   chua ba dong chu, day het moi thu dang xem xuong duoi. Gio no xep
+   hai cot va chi cao bang viec no lam.
+   ================================================================== */
+.khach-mo.gon { padding: 38px 26px 40px; }
+.mo-hai-cot {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 32px; align-items: center;
+}
+.khach-mo.gon h1 { font-size: 38px; margin-bottom: 0; max-width: none; }
+.khach-mo.gon .dan { margin-bottom: 18px; font-size: 15.5px; }
+.khach-mo.gon .khach-nhan { margin-bottom: 10px; }
+.mo-ben-phai { padding-left: 4px; border-left: 2px solid rgba(255,255,255,.18); }
+/* Bang chuyen nam ngay duoi phan mo dau nen keo len de chong mep */
+.khach-than > .bang-chay:first-child { margin-top: -26px; position: relative; }
+.so-lieu-khach { margin-top: 22px; }
+
+@media (max-width: 900px) {
+  .mo-hai-cot { grid-template-columns: 1fr; gap: 18px; }
+  .mo-ben-phai { padding-left: 0; border-left: none; }
+  .khach-mo.gon { padding: 30px 16px 34px; }
+  .khach-mo.gon h1 { font-size: 27px; }
+  .khach-than > .bang-chay:first-child { margin-top: -18px; }
+}
+
+/* ==================================================================
+   TẠO ĐỀ: CHỌN KIỂU RA ĐỀ VÀ CHỌN TỪNG CÂU
+   ================================================================== */
+.chon-kieu { display: grid; gap: 9px; margin-bottom: 14px; }
+@media (min-width: 620px) { .chon-kieu { grid-template-columns: 1fr 1fr; } }
+.o-kieu {
+  display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+  border: 1px solid var(--vien); border-radius: var(--bk-nho);
+  padding: 11px 13px; margin: 0; font-weight: 400;
+  transition: border-color .15s, background .15s;
+}
+.o-kieu:hover { border-color: var(--chinh); }
+.o-kieu:has(input:checked) {
+  border-color: var(--chinh); background: var(--chinh-nhat);
+}
+.o-kieu input { width: auto; margin: 3px 0 0; flex: none; accent-color: var(--chinh); }
+.o-kieu b { display: block; font-size: 14px; margin-bottom: 2px; }
+.o-kieu small { color: var(--chu-nhat); font-size: 12.5px; line-height: 1.5; }
+
+.dau-chon-cau {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 16px 0 8px; gap: 10px;
+}
+.bang-chon-cau {
+  max-height: 340px; overflow-y: auto; margin-top: 8px;
+  border: 1px solid var(--vien); border-radius: var(--bk-nho);
+  background: var(--nen);
+}
+.dong-chon-cau {
+  display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+  padding: 9px 11px; margin: 0; font-weight: 400; font-size: 13.5px;
+  border-bottom: 1px solid var(--vien);
+}
+.dong-chon-cau:last-child { border-bottom: none; }
+.dong-chon-cau:hover { background: var(--the-chim); }
+.dong-chon-cau.chon { background: var(--chinh-nhat); }
+.dong-chon-cau input { width: auto; margin: 2px 0 0; flex: none; accent-color: var(--chinh); }
+/* So thu tu trong de: giang vien thay ngay cau nay se la cau thu may */
+.dcc-stt {
+  flex: none; width: 20px; text-align: right;
+  font-variant-numeric: tabular-nums; font-weight: 700;
+  color: var(--chinh); font-size: 12px; padding-top: 1px;
+}
+.dcc-chu { flex: 1; min-width: 0; line-height: 1.5; }
+.dcc-chu small { display: block; margin-top: 2px; }
+
+/* ==================================================================
+   ĐIỂM YẾU: MỖI CHƯƠNG LÀ MỘT KHỐI BẤM ĐƯỢC
+   ================================================================== */
+.dong-diem-yeu {
+  border: 1px solid var(--vien); border-left: 3px solid var(--luc);
+  border-radius: var(--bk-nho); padding: 13px 15px; margin-bottom: 11px;
+  background: var(--the);
+}
+.dong-diem-yeu.yeu { border-left-color: var(--do); }
+.dy-dau {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 14px; margin-bottom: 6px; flex-wrap: wrap;
+}
+.dy-so { white-space: nowrap; }
+
+/* ==================================================================
+   BẢNG XẾP HẠNG: BA HẠNG ĐẦU LÊN BỤC
+   ================================================================== */
+.buc-xep-hang {
+  display: grid; gap: 10px; margin-bottom: 16px;
+  grid-template-columns: 1fr;
+}
+/* Ba buc phai nam cung mot hang, neu khong thi hang ba roi xuong dong
+   duoi nhin nhu bi bo quen. auto-fit khong dam bao duoc dieu do vi no
+   con tuy be rong con lai cua cot. */
+@media (min-width: 560px) {
+  .buc-xep-hang { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.buc {
+  border: 1px solid var(--vien); border-radius: var(--bk);
+  padding: 16px 12px; text-align: center; background: var(--the);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.buc-1 { border-color: var(--vang); background: var(--vang-nen); }
+.buc.toi { outline: 2px solid var(--chinh); outline-offset: -2px; }
+.buc-huy { font-size: 30px; line-height: 1; }
+.buc-ten {
+  font-weight: 700; font-size: 14.5px; margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.buc-lop { font-size: 12px; color: var(--chu-mo); }
+.buc-diem {
+  font-family: var(--chu-so); font-size: 27px; font-weight: 700;
+  color: var(--chinh); line-height: 1.1; margin-top: 6px;
+}
+.buc-diem small {
+  font-family: var(--chu); font-size: 11px; font-weight: 600;
+  color: var(--chu-mo); margin-left: 4px; letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.buc-phu { font-size: 12px; color: var(--chu-nhat); }
+.buc-thu {
+  margin-top: 8px; font-size: 11px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--chu-mo); font-weight: 600;
+}
+tr.hang-toi { background: var(--chinh-nhat); }

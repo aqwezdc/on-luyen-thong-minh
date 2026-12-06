@@ -1,0 +1,51 @@
+# Cau hinh trien khai may chu len Render.
+#
+# Cach dung: day ma nguon len GitHub, vao Render chon New > Blueprint,
+# tro toi kho ma nguon nay. Render doc tep nay va tu dung may chu.
+#
+# Sau khi tao xong, vao tab Environment cua dich vu va dien:
+#   ADMIN_MAT_KHAU   mat khau quan tri, tu 10 ky tu tro len
+#   GEMINI_API_KEY   khoa Gemini chung (co the de trong)
+#   NGUON_CHO_PHEP   dia chi giao dien tren Vercel
+# Hai bien KHOA_MA_HOA va DATABASE_URL Render tu dien giup (xem ben duoi).
+#
+# Lan dau tien, mo tab Shell cua dich vu va chay mot lan:
+#   cd backend && python seed.py
+# Lenh nay tao tai khoan quan tri. CHE_DO=that nen no se khong tao bat
+# ky tai khoan hay cau hoi mau nao.
+
+services:
+  - type: web
+    name: on-thi-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt psycopg2-binary
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/ai/trang-thai
+    envVars:
+      - key: CHE_DO
+        value: that
+
+      # Render tu sinh mot chuoi ngau nhien va giu nguyen qua cac lan
+      # trien khai. Dung cho viec ma hoa khoa API cua nguoi dung.
+      - key: KHOA_MA_HOA
+        generateValue: true
+
+      # Tu noi toi co so du lieu khai bao ben duoi.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: on-thi-db
+          property: connectionString
+
+      # Nhung bien duoi day phai tu dien trong tab Environment.
+      - key: ADMIN_MAT_KHAU
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NGUON_CHO_PHEP
+        sync: false
+
+databases:
+  - name: on-thi-db
+    plan: free
+    databaseName: onthi

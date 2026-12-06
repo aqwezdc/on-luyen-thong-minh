@@ -1,0 +1,645 @@
+{
+ "mon_hoc": [
+  {
+   "ma_mon": "PLDC",
+   "ten_mon": "Pháp luật đại cương",
+   "mo_ta": "Kiến thức pháp luật cơ bản, Bộ luật Dân sự 2015 và Hiến pháp 2013",
+   "chuong": [
+    {
+     "ten_chuong": "Chương 1. Những quy định chung",
+     "thu_tu": 1,
+     "cau_hoi": [
+      {
+       "noi_dung": "Bộ luật Dân sự 2015 của Việt Nam có số hiệu nào?",
+       "dap_an_a": "Luật số 33/2005/QH11",
+       "dap_an_b": "Luật số 91/2015/QH13",
+       "dap_an_c": "Luật số 45/2019/QH14",
+       "dap_an_d": "Luật số 100/2015/QH13",
+       "dap_an_dung": "B",
+       "giai_thich": "Bộ luật Dân sự 2015 là Luật số 91/2015/QH13, có hiệu lực từ 01/01/2017.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Năng lực pháp luật dân sự của cá nhân có từ thời điểm nào?",
+       "dap_an_a": "Từ khi đủ 6 tuổi",
+       "dap_an_b": "Từ khi đủ 18 tuổi",
+       "dap_an_c": "Từ khi người đó sinh ra",
+       "dap_an_d": "Từ khi đăng ký khai sinh",
+       "dap_an_dung": "C",
+       "giai_thich": "Năng lực pháp luật dân sự của cá nhân có từ khi người đó sinh ra và chấm dứt khi người đó chết.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Người thành niên theo Bộ luật Dân sự 2015 là người từ đủ bao nhiêu tuổi?",
+       "dap_an_a": "Đủ 15 tuổi",
+       "dap_an_b": "Đủ 16 tuổi",
+       "dap_an_c": "Đủ 18 tuổi",
+       "dap_an_d": "Đủ 20 tuổi",
+       "dap_an_dung": "C",
+       "giai_thich": "Người thành niên là người từ đủ mười tám tuổi trở lên.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Người chưa thành niên là người ở độ tuổi nào?",
+       "dap_an_a": "Chưa đủ 16 tuổi",
+       "dap_an_b": "Chưa đủ 18 tuổi",
+       "dap_an_c": "Chưa đủ 20 tuổi",
+       "dap_an_d": "Chưa đủ 15 tuổi",
+       "dap_an_dung": "B",
+       "giai_thich": "Người chưa thành niên là người chưa đủ mười tám tuổi.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Pháp nhân phải đáp ứng điều kiện nào sau đây?",
+       "dap_an_a": "Có tài sản độc lập với cá nhân, pháp nhân khác và tự chịu trách nhiệm bằng tài sản của mình",
+       "dap_an_b": "Có ít nhất 10 thành viên",
+       "dap_an_c": "Có vốn điều lệ tối thiểu 1 tỷ đồng",
+       "dap_an_d": "Phải là doanh nghiệp nhà nước",
+       "dap_an_dung": "A",
+       "giai_thich": "Một trong các điều kiện của pháp nhân là có tài sản độc lập và tự chịu trách nhiệm bằng tài sản đó.",
+       "do_kho": "trung_binh",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Theo Bộ luật Dân sự 2015, năng lực pháp luật dân sự của cá nhân có từ thời điểm nào?",
+       "dap_an_a": "Khi người đó được sinh ra",
+       "dap_an_b": "Khi người đó đủ sáu tuổi",
+       "dap_an_c": "Khi người đó đủ mười tám tuổi",
+       "dap_an_d": "Khi người đó có tài sản riêng",
+       "dap_an_dung": "A",
+       "giai_thich": "Năng lực pháp luật dân sự của cá nhân có từ khi người đó sinh ra và chấm dứt khi người đó chết.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": true
+      },
+      {
+       "noi_dung": "Chủ thể nào sau đây không phải là chủ thể của quan hệ pháp luật dân sự?",
+       "dap_an_a": "Cá nhân",
+       "dap_an_b": "Pháp nhân",
+       "dap_an_c": "Hộ gia đình",
+       "dap_an_d": "Tài sản",
+       "dap_an_dung": "D",
+       "giai_thich": "Tài sản là khách thể của quan hệ pháp luật dân sự, không phải chủ thể.",
+       "do_kho": "trung_binh",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": true
+      }
+     ]
+    },
+    {
+     "ten_chuong": "Chương 2. Giao dịch dân sự và đại diện",
+     "thu_tu": 2,
+     "cau_hoi": [
+      {
+       "noi_dung": "Giao dịch dân sự là gì?",
+       "dap_an_a": "Chỉ là hợp đồng giữa hai bên",
+       "dap_an_b": "Hợp đồng hoặc hành vi pháp lý đơn phương làm phát sinh, thay đổi, chấm dứt quyền và nghĩa vụ dân sự",
+       "dap_an_c": "Mọi thỏa thuận bằng lời nói",
+       "dap_an_d": "Chỉ là di chúc",
+       "dap_an_dung": "B",
+       "giai_thich": "Giao dịch dân sự bao gồm hợp đồng và hành vi pháp lý đơn phương.",
+       "do_kho": "trung_binh",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Giao dịch dân sự vô hiệu khi nào?",
+       "dap_an_a": "Khi một bên không hài lòng",
+       "dap_an_b": "Khi không lập thành văn bản",
+       "dap_an_c": "Khi không đáp ứng một trong các điều kiện có hiệu lực theo luật định",
+       "dap_an_d": "Khi giá trị giao dịch quá lớn",
+       "dap_an_dung": "C",
+       "giai_thich": "Giao dịch dân sự không có một trong các điều kiện có hiệu lực thì vô hiệu.",
+       "do_kho": "trung_binh",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hình thức của giao dịch dân sự có thể là:",
+       "dap_an_a": "Chỉ bằng văn bản",
+       "dap_an_b": "Chỉ bằng lời nói",
+       "dap_an_c": "Lời nói, văn bản hoặc hành vi cụ thể",
+       "dap_an_d": "Chỉ bằng hành vi",
+       "dap_an_dung": "C",
+       "giai_thich": "Giao dịch dân sự được thể hiện bằng lời nói, bằng văn bản hoặc bằng hành vi cụ thể.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Thời hiệu yêu cầu Tòa án tuyên bố giao dịch dân sự vô hiệu do bị lừa dối là bao lâu?",
+       "dap_an_a": "1 năm",
+       "dap_an_b": "2 năm",
+       "dap_an_c": "3 năm",
+       "dap_an_d": "5 năm",
+       "dap_an_dung": "B",
+       "giai_thich": "Thời hiệu là 02 năm kể từ ngày người bị lừa dối biết hoặc phải biết về việc bị lừa dối.",
+       "do_kho": "kho",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Đại diện theo pháp luật của người chưa thành niên thường là ai?",
+       "dap_an_a": "Cha, mẹ hoặc người giám hộ",
+       "dap_an_b": "Hiệu trưởng nhà trường",
+       "dap_an_c": "Chủ tịch Ủy ban nhân dân xã",
+       "dap_an_d": "Người thân bất kỳ",
+       "dap_an_dung": "A",
+       "giai_thich": "Cha, mẹ đối với con chưa thành niên là người đại diện theo pháp luật.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      }
+     ]
+    },
+    {
+     "ten_chuong": "Chương 3. Quyền sở hữu và thừa kế",
+     "thu_tu": 3,
+     "cau_hoi": [
+      {
+       "noi_dung": "Quyền sở hữu bao gồm những quyền nào?",
+       "dap_an_a": "Quyền chiếm hữu, quyền sử dụng, quyền định đoạt",
+       "dap_an_b": "Quyền mua, quyền bán, quyền cho thuê",
+       "dap_an_c": "Quyền chiếm hữu và quyền sử dụng",
+       "dap_an_d": "Quyền sử dụng và quyền thế chấp",
+       "dap_an_dung": "A",
+       "giai_thich": "Quyền sở hữu gồm quyền chiếm hữu, quyền sử dụng và quyền định đoạt tài sản.",
+       "do_kho": "de",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Thừa kế theo pháp luật được áp dụng trong trường hợp nào?",
+       "dap_an_a": "Luôn luôn được ưu tiên hơn di chúc",
+       "dap_an_b": "Khi không có di chúc hoặc di chúc không hợp pháp",
+       "dap_an_c": "Khi người chết có nhiều tài sản",
+       "dap_an_d": "Khi những người thừa kế yêu cầu",
+       "dap_an_dung": "B",
+       "giai_thich": "Thừa kế theo pháp luật áp dụng khi không có di chúc, di chúc không hợp pháp hoặc các trường hợp luật định khác.",
+       "do_kho": "trung_binh",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hàng thừa kế thứ nhất gồm những ai?",
+       "dap_an_a": "Ông bà, anh chị em ruột",
+       "dap_an_b": "Vợ, chồng, cha đẻ, mẹ đẻ, cha nuôi, mẹ nuôi, con đẻ, con nuôi của người chết",
+       "dap_an_c": "Cô, dì, chú, bác ruột",
+       "dap_an_d": "Chỉ gồm vợ, chồng và các con",
+       "dap_an_dung": "B",
+       "giai_thich": "Hàng thừa kế thứ nhất gồm vợ, chồng, cha mẹ đẻ, cha mẹ nuôi, con đẻ, con nuôi của người chết.",
+       "do_kho": "trung_binh",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Người thừa kế không phụ thuộc vào nội dung di chúc được hưởng ít nhất bao nhiêu?",
+       "dap_an_a": "Một nửa suất thừa kế theo pháp luật",
+       "dap_an_b": "Hai phần ba suất của một người thừa kế theo pháp luật",
+       "dap_an_c": "Toàn bộ suất thừa kế theo pháp luật",
+       "dap_an_d": "Một phần ba suất thừa kế theo pháp luật",
+       "dap_an_dung": "B",
+       "giai_thich": "Theo Điều 644, nhóm được bảo vệ hưởng ít nhất hai phần ba suất của một người thừa kế theo pháp luật.",
+       "do_kho": "kho",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Thời hiệu để người thừa kế yêu cầu chia di sản là bất động sản là bao lâu?",
+       "dap_an_a": "10 năm",
+       "dap_an_b": "20 năm",
+       "dap_an_c": "30 năm",
+       "dap_an_d": "Không có thời hiệu",
+       "dap_an_dung": "C",
+       "giai_thich": "Thời hiệu yêu cầu chia di sản là 30 năm đối với bất động sản, 10 năm đối với động sản.",
+       "do_kho": "kho",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Thừa kế thế vị xảy ra trong trường hợp nào?",
+       "dap_an_a": "Con của người để lại di sản chết trước hoặc cùng thời điểm với người để lại di sản thì cháu được hưởng phần di sản đó",
+       "dap_an_b": "Người thừa kế từ chối nhận di sản",
+       "dap_an_c": "Người thừa kế bị truất quyền trong di chúc",
+       "dap_an_d": "Di sản không có người nhận",
+       "dap_an_dung": "A",
+       "giai_thich": "Thừa kế thế vị: cháu (hoặc chắt) được hưởng phần di sản mà cha hoặc mẹ của cháu được hưởng nếu còn sống.",
+       "do_kho": "kho",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Di chúc miệng chỉ có hiệu lực khi được lập trong trường hợp nào?",
+       "dap_an_a": "Khi người lập di chúc đang đi công tác xa",
+       "dap_an_b": "Khi tính mạng một người bị cái chết đe dọa và không thể lập di chúc bằng văn bản",
+       "dap_an_c": "Khi người lập di chúc không biết chữ",
+       "dap_an_d": "Khi có mặt đủ các con",
+       "dap_an_dung": "B",
+       "giai_thich": "Di chúc miệng chỉ được lập khi tính mạng bị cái chết đe dọa, và phải có người làm chứng theo luật định.",
+       "do_kho": "kho",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Di sản thừa kế bao gồm những gì?",
+       "dap_an_a": "Chỉ tài sản riêng của người chết",
+       "dap_an_b": "Tài sản riêng của người chết và phần tài sản của người chết trong tài sản chung với người khác",
+       "dap_an_c": "Chỉ phần tài sản chung",
+       "dap_an_d": "Toàn bộ tài sản của gia đình",
+       "dap_an_dung": "B",
+       "giai_thich": "Di sản gồm tài sản riêng của người chết và phần tài sản của người chết trong tài sản chung với người khác.",
+       "do_kho": "trung_binh",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": true
+      },
+      {
+       "noi_dung": "Thời hiệu để người thừa kế yêu cầu chia di sản là bất động sản là bao nhiêu năm?",
+       "dap_an_a": "10 năm",
+       "dap_an_b": "20 năm",
+       "dap_an_c": "30 năm",
+       "dap_an_d": "Không có thời hiệu",
+       "dap_an_dung": "C",
+       "giai_thich": "Thời hiệu yêu cầu chia di sản là 30 năm đối với bất động sản, kể từ thời điểm mở thừa kế.",
+       "do_kho": "kho",
+       "nguon": "Bộ luật Dân sự 2015 (Luật số 91/2015/QH13)",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": true
+      }
+     ]
+    },
+    {
+     "ten_chuong": "Chương 4. Hiến pháp và bộ máy nhà nước",
+     "thu_tu": 4,
+     "cau_hoi": [
+      {
+       "noi_dung": "Hiến pháp hiện hành của Việt Nam được ban hành năm nào?",
+       "dap_an_a": "1992",
+       "dap_an_b": "2001",
+       "dap_an_c": "2013",
+       "dap_an_d": "2015",
+       "dap_an_dung": "C",
+       "giai_thich": "Hiến pháp năm 2013 được Quốc hội thông qua ngày 28/11/2013, hiệu lực từ 01/01/2014.",
+       "do_kho": "de",
+       "nguon": "Hiến pháp nước CHXHCN Việt Nam 2013",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Cơ quan nào là cơ quan quyền lực nhà nước cao nhất của Việt Nam?",
+       "dap_an_a": "Chính phủ",
+       "dap_an_b": "Quốc hội",
+       "dap_an_c": "Chủ tịch nước",
+       "dap_an_d": "Tòa án nhân dân tối cao",
+       "dap_an_dung": "B",
+       "giai_thich": "Quốc hội là cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất.",
+       "do_kho": "de",
+       "nguon": "Hiến pháp nước CHXHCN Việt Nam 2013",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Cơ quan nào thực hiện quyền hành pháp ở Việt Nam?",
+       "dap_an_a": "Quốc hội",
+       "dap_an_b": "Chính phủ",
+       "dap_an_c": "Viện kiểm sát nhân dân",
+       "dap_an_d": "Tòa án nhân dân",
+       "dap_an_dung": "B",
+       "giai_thich": "Chính phủ là cơ quan hành chính nhà nước cao nhất, thực hiện quyền hành pháp.",
+       "do_kho": "de",
+       "nguon": "Hiến pháp nước CHXHCN Việt Nam 2013",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Nhiệm kỳ của Quốc hội Việt Nam là bao nhiêu năm?",
+       "dap_an_a": "4 năm",
+       "dap_an_b": "5 năm",
+       "dap_an_c": "6 năm",
+       "dap_an_d": "7 năm",
+       "dap_an_dung": "B",
+       "giai_thich": "Nhiệm kỳ của mỗi khóa Quốc hội là 05 năm.",
+       "do_kho": "de",
+       "nguon": "Hiến pháp nước CHXHCN Việt Nam 2013",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Cơ quan nào thực hiện quyền tư pháp ở Việt Nam?",
+       "dap_an_a": "Tòa án nhân dân",
+       "dap_an_b": "Viện kiểm sát nhân dân",
+       "dap_an_c": "Bộ Tư pháp",
+       "dap_an_d": "Chính phủ",
+       "dap_an_dung": "A",
+       "giai_thich": "Tòa án nhân dân là cơ quan xét xử, thực hiện quyền tư pháp.",
+       "do_kho": "trung_binh",
+       "nguon": "Hiến pháp nước CHXHCN Việt Nam 2013",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hiến pháp năm 2013 của nước ta gồm bao nhiêu chương?",
+       "dap_an_a": "9 chương",
+       "dap_an_b": "10 chương",
+       "dap_an_c": "11 chương",
+       "dap_an_d": "12 chương",
+       "dap_an_dung": "C",
+       "giai_thich": "Hiến pháp năm 2013 gồm 11 chương và 120 điều.",
+       "do_kho": "de",
+       "nguon": "Hiến pháp nước CHXHCN Việt Nam 2013",
+       "giay_phep": "Văn bản quy phạm pháp luật - trích dẫn công khai",
+       "sinh_boi_ai": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ma_mon": "DSTT",
+   "ten_mon": "Đại số tuyến tính",
+   "mo_ta": "Ma trận, định thức, hệ phương trình tuyến tính, không gian vectơ",
+   "chuong": [
+    {
+     "ten_chuong": "Chương 1. Ma trận và định thức",
+     "thu_tu": 1,
+     "cau_hoi": [
+      {
+       "noi_dung": "Ma trận vuông cấp n khả nghịch khi và chỉ khi:",
+       "dap_an_a": "Định thức bằng 0",
+       "dap_an_b": "Định thức khác 0",
+       "dap_an_c": "Hạng nhỏ hơn n",
+       "dap_an_d": "Có ít nhất một hàng bằng 0",
+       "dap_an_dung": "B",
+       "giai_thich": "Ma trận A khả nghịch khi và chỉ khi det(A) khác 0, tương đương hạng bằng n.",
+       "do_kho": "de",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Định thức của ma trận đơn vị cấp n bằng bao nhiêu?",
+       "dap_an_a": "0",
+       "dap_an_b": "1",
+       "dap_an_c": "n",
+       "dap_an_d": "n bình phương",
+       "dap_an_dung": "B",
+       "giai_thich": "Ma trận đơn vị là ma trận tam giác với các phần tử đường chéo đều bằng 1, nên định thức bằng 1.",
+       "do_kho": "de",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Nếu đổi chỗ hai hàng của một định thức thì định thức sẽ:",
+       "dap_an_a": "Không đổi",
+       "dap_an_b": "Đổi dấu",
+       "dap_an_c": "Nhân đôi",
+       "dap_an_d": "Bằng 0",
+       "dap_an_dung": "B",
+       "giai_thich": "Đổi chỗ hai hàng (hoặc hai cột) làm định thức đổi dấu.",
+       "do_kho": "de",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Công thức tính ma trận nghịch đảo bằng phương pháp phần phụ đại số là:",
+       "dap_an_a": "A mũ trừ một bằng ma trận phụ hợp chia cho định thức của A",
+       "dap_an_b": "A mũ trừ một bằng định thức của A nhân ma trận phụ hợp",
+       "dap_an_c": "A mũ trừ một bằng ma trận chuyển vị của A",
+       "dap_an_d": "A mũ trừ một bằng ma trận phụ hợp nhân với A",
+       "dap_an_dung": "A",
+       "giai_thich": "Nghịch đảo bằng ma trận phụ hợp (chuyển vị của ma trận phần phụ đại số) chia cho định thức.",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Định thức của tích hai ma trận vuông cùng cấp bằng:",
+       "dap_an_a": "Tổng hai định thức",
+       "dap_an_b": "Hiệu hai định thức",
+       "dap_an_c": "Tích hai định thức",
+       "dap_an_d": "Luôn bằng 0",
+       "dap_an_dung": "C",
+       "giai_thich": "det(AB) = det(A) nhân det(B).",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Nếu nhân một hàng của định thức cấp n với số k thì định thức:",
+       "dap_an_a": "Không đổi",
+       "dap_an_b": "Nhân với k",
+       "dap_an_c": "Nhân với k mũ n",
+       "dap_an_d": "Chia cho k",
+       "dap_an_dung": "B",
+       "giai_thich": "Nhân một hàng với k thì định thức được nhân với k. Nhân cả ma trận với k mới cho k mũ n.",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hạng của ma trận bằng 0 khi và chỉ khi:",
+       "dap_an_a": "Ma trận là ma trận vuông",
+       "dap_an_b": "Ma trận là ma trận không",
+       "dap_an_c": "Ma trận có định thức bằng 1",
+       "dap_an_d": "Ma trận là ma trận đơn vị",
+       "dap_an_dung": "B",
+       "giai_thich": "Chỉ ma trận không mới có hạng bằng 0.",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      }
+     ]
+    },
+    {
+     "ten_chuong": "Chương 2. Hệ phương trình tuyến tính",
+     "thu_tu": 2,
+     "cau_hoi": [
+      {
+       "noi_dung": "Hệ phương trình tuyến tính có nghiệm duy nhất khi nào theo định lý Kronecker-Capelli?",
+       "dap_an_a": "Hạng ma trận hệ số bằng hạng ma trận mở rộng và bằng số ẩn",
+       "dap_an_b": "Hạng ma trận hệ số nhỏ hơn hạng ma trận mở rộng",
+       "dap_an_c": "Hạng ma trận hệ số bằng 0",
+       "dap_an_d": "Số phương trình bằng số ẩn",
+       "dap_an_dung": "A",
+       "giai_thich": "Nghiệm duy nhất khi r(A) = r(A ngang) = n (số ẩn).",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hệ phương trình tuyến tính vô nghiệm khi nào?",
+       "dap_an_a": "Hạng ma trận hệ số bằng hạng ma trận mở rộng",
+       "dap_an_b": "Hạng ma trận hệ số nhỏ hơn hạng ma trận mở rộng",
+       "dap_an_c": "Số ẩn lớn hơn số phương trình",
+       "dap_an_d": "Định thức bằng 0",
+       "dap_an_dung": "B",
+       "giai_thich": "Hệ vô nghiệm khi r(A) < r(A ngang).",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Quy tắc Cramer áp dụng được khi nào?",
+       "dap_an_a": "Khi hệ có số phương trình bằng số ẩn và định thức ma trận hệ số khác 0",
+       "dap_an_b": "Khi hệ có nhiều phương trình hơn ẩn",
+       "dap_an_c": "Khi định thức bằng 0",
+       "dap_an_d": "Khi hệ thuần nhất",
+       "dap_an_dung": "A",
+       "giai_thich": "Cramer yêu cầu hệ vuông và định thức khác 0, nghiệm xi = Di/D.",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hệ phương trình tuyến tính thuần nhất luôn có:",
+       "dap_an_a": "Vô nghiệm",
+       "dap_an_b": "Nghiệm tầm thường (nghiệm không)",
+       "dap_an_c": "Vô số nghiệm",
+       "dap_an_d": "Đúng hai nghiệm",
+       "dap_an_dung": "B",
+       "giai_thich": "Hệ thuần nhất luôn có ít nhất nghiệm tầm thường x = 0.",
+       "do_kho": "de",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hệ thuần nhất có nghiệm không tầm thường khi nào?",
+       "dap_an_a": "Khi định thức ma trận hệ số khác 0",
+       "dap_an_b": "Khi hạng ma trận hệ số nhỏ hơn số ẩn",
+       "dap_an_c": "Khi số phương trình bằng số ẩn",
+       "dap_an_d": "Không bao giờ",
+       "dap_an_dung": "B",
+       "giai_thich": "Có nghiệm không tầm thường khi r(A) < n, tức hệ có vô số nghiệm.",
+       "do_kho": "kho",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Điền từ còn thiếu: Phương pháp ______ biến đổi ma trận mở rộng về dạng bậc thang để giải hệ phương trình tuyến tính.",
+       "dap_an_a": "Gauss",
+       "dap_an_b": "Cramer",
+       "dap_an_c": "Laplace",
+       "dap_an_d": "Newton",
+       "dap_an_dung": "A",
+       "giai_thich": "Trích từ tài liệu nguồn: Phương pháp Gauss biến đổi ma trận mở rộng về dạng bậc thang.",
+       "do_kho": "de",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": true
+      }
+     ]
+    },
+    {
+     "ten_chuong": "Chương 3. Không gian vectơ",
+     "thu_tu": 3,
+     "cau_hoi": [
+      {
+       "noi_dung": "Một hệ vectơ được gọi là độc lập tuyến tính khi nào?",
+       "dap_an_a": "Khi tổ hợp tuyến tính bằng vectơ không chỉ xảy ra với mọi hệ số bằng 0",
+       "dap_an_b": "Khi có ít nhất một vectơ bằng vectơ không",
+       "dap_an_c": "Khi số vectơ bằng số chiều",
+       "dap_an_d": "Khi các vectơ vuông góc nhau",
+       "dap_an_dung": "A",
+       "giai_thich": "Độc lập tuyến tính: tổ hợp bằng 0 kéo theo tất cả hệ số bằng 0.",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Số chiều của không gian vectơ là:",
+       "dap_an_a": "Số vectơ trong không gian",
+       "dap_an_b": "Số vectơ trong một cơ sở của nó",
+       "dap_an_c": "Số vectơ độc lập bất kỳ",
+       "dap_an_d": "Luôn bằng 3",
+       "dap_an_dung": "B",
+       "giai_thich": "Số chiều là số phần tử của một cơ sở, và mọi cơ sở đều có cùng số phần tử.",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hệ n vectơ trong không gian n chiều lập thành cơ sở khi nào?",
+       "dap_an_a": "Khi định thức lập từ các vectơ đó khác 0",
+       "dap_an_b": "Khi các vectơ đều khác vectơ không",
+       "dap_an_c": "Khi tổng các vectơ bằng 0",
+       "dap_an_d": "Luôn luôn lập thành cơ sở",
+       "dap_an_dung": "A",
+       "giai_thich": "Định thức khác 0 tương đương hệ độc lập tuyến tính, với đủ n vectơ thì đó là cơ sở.",
+       "do_kho": "kho",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Hạng của một hệ vectơ là gì?",
+       "dap_an_a": "Số vectơ trong hệ",
+       "dap_an_b": "Số vectơ độc lập tuyến tính tối đa của hệ",
+       "dap_an_c": "Số vectơ phụ thuộc tuyến tính",
+       "dap_an_d": "Tổng các tọa độ",
+       "dap_an_dung": "B",
+       "giai_thich": "Hạng của hệ vectơ là số vectơ độc lập tuyến tính tối đa rút ra được.",
+       "do_kho": "trung_binh",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      },
+      {
+       "noi_dung": "Nếu một hệ vectơ chứa vectơ không thì hệ đó:",
+       "dap_an_a": "Độc lập tuyến tính",
+       "dap_an_b": "Phụ thuộc tuyến tính",
+       "dap_an_c": "Là cơ sở",
+       "dap_an_d": "Có hạng bằng số vectơ",
+       "dap_an_dung": "B",
+       "giai_thich": "Hệ chứa vectơ không luôn phụ thuộc tuyến tính.",
+       "do_kho": "de",
+       "nguon": "Nhóm tác giả đồ án tự biên soạn",
+       "giay_phep": "Tự biên soạn - CC BY 4.0",
+       "sinh_boi_ai": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
