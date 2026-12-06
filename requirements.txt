@@ -5,5 +5,13 @@ pydantic>=2.5
 requests>=2.31
 cryptography>=42.0
 
-# Chi can khi dung PostgreSQL thay cho SQLite (trien khai that):
-# psycopg2-binary>=2.9
+# FastAPI chi doc duoc tep tai len khi co goi nay. Chuc nang "doc chu tu
+# anh" cua giang vien dung UploadFile, va FastAPI kiem tra ngay luc dung
+# duong dan do - thieu goi nay la may chu khong khoi dong duoc, chu
+# khong phai doi den luc co nguoi tai anh len moi hong.
+python-multipart>=0.0.9
+
+# Chi can khi dung PostgreSQL thay cho SQLite (trien khai that).
+# render.yaml da cai san goi nay trong buildCommand, nhung ghi ca o day
+# de ai chay tay tren may khac cung biet ma cai.
+psycopg2-binary>=2.9; platform_system != "Windows"
