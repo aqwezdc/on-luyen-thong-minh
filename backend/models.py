@@ -70,6 +70,14 @@ class NguoiDung(Base):
     nguoi_phe_chuan = Column(String(50), default="")
     ngay_phe_chuan = Column(DateTime)
     ly_do_tu_choi = Column(String(300), default="")
+    # Quyen dong gop va bao cao la quyen KIEM DUOC, khong phai quyen cap
+    # san luc dang ky. Tai khoan tao ra de spam thi khong mang theo quyen
+    # gi, vi no chua lam bai thi nao va chua co cau nao duoc duyet.
+    khoa_dong_gop = Column(Boolean, default=False)
+    so_cau_bi_tu_choi = Column(Integer, default=0)
+    khoa_bao_cao = Column(Boolean, default=False)
+    so_bao_cao_bi_bo_qua = Column(Integer, default=0)
+
     # Dia chi mang luc dang ky. Dung de chan mot may tu tao hang loat
     # tai khoan ao - khong de xac dinh danh tinh ai.
     ip_dang_ky = Column(String(60), default="", index=True)
@@ -155,6 +163,14 @@ class CauHoi(Base):
     so_lan_xuat_hien = Column(Integer, default=0)
     so_lan_tra_loi_dung = Column(Integer, default=0)
     so_lan_bi_bao_cao = Column(Integer, default=0)
+
+    # Chong cau hoi trung lap. khoa_trung la ma bam cua noi dung da
+    # chuan hoa - dung de bat cau trung het trong mot phep tra bang chi
+    # muc, khong phai duyet ca ngan hang. Hai cot con lai ghi lai cau
+    # giong nhat tim duoc va muc do giong, de giang vien doi chieu.
+    khoa_trung = Column(String(64), index=True, default="")
+    nghi_trung_id = Column(Integer, ForeignKey("cau_hoi.id"))
+    do_giong = Column(Integer, default=0)
 
     chuong = relationship("Chuong", back_populates="cau_hoi")
     nguoi_dong_gop = relationship(

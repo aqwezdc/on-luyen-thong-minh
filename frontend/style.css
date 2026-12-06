@@ -1847,3 +1847,29 @@ button { transition: background .15s, border-color .15s, color .15s,
   text-transform: uppercase; color: var(--chu-mo); font-weight: 600;
 }
 tr.hang-toi { background: var(--chinh-nhat); }
+
+/* ---- Khoi doi chieu cau nghi trung ----
+   Dat ngay duoi cau dang duyet de giang vien lia mat la so duoc, khong
+   phai mo tab khac di tim. Vien vang chu khong do: day moi la NGHI
+   trung, chua phai ket luan. */
+.khoi-trung {
+  margin-top: 11px; padding: 11px 13px;
+  border: 1px solid var(--vien-dam); border-left: 3px solid #B8862B;
+  border-radius: var(--bk-nho); background: var(--the);
+}
+.nhan-trung {
+  font-size: 12.5px; font-weight: 600; color: #8A6410;
+  margin-bottom: 6px; letter-spacing: .2px;
+}
+:root[data-theme="dark"] .nhan-trung { color: #D9AE5A; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nhan-trung { color: #D9AE5A; }
+}
+.cau-trung { font-size: 14px; line-height: 1.55; color: var(--chu); }
+.ai-trung, .ai-khac {
+  margin-top: 9px; padding: 9px 11px; border-radius: var(--bk-nho);
+  font-size: 13.5px; line-height: 1.5;
+}
+.ai-trung { background: rgba(155, 44, 44, .09); color: var(--chu); }
+.ai-khac { background: rgba(47, 107, 79, .10); color: var(--chu); }
+.do-chu { color: #9B2C2C; }

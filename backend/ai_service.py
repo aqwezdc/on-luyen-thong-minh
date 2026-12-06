@@ -575,6 +575,63 @@ def doc_chu_tu_anh(du_lieu_anh: bytes, kieu_anh: str,
     return chu
 
 
+MAU_SO_TRUNG = """Bạn là trợ lý kiểm duyệt của một ngân hàng câu hỏi trắc nghiệm.
+
+Nhiệm vụ DUY NHẤT: xác định hai câu hỏi dưới đây có kiểm tra CÙNG MỘT
+kiến thức hay không, tức là một sinh viên trả lời đúng câu này thì gần
+như chắc chắn trả lời đúng câu kia.
+
+Hai câu được coi là TRÙNG khi chúng hỏi cùng một điều, dù diễn đạt khác
+nhau. Hai câu KHÁC NHAU khi chúng hỏi hai điều khác nhau, kể cả khi cùng
+nằm trong một chủ đề và dùng nhiều từ giống nhau.
+
+Trả lời theo đúng khuôn sau, không thêm gì khác:
+KET_LUAN: TRUNG hoặc KHAC
+LY_DO: một câu ngắn bằng tiếng Việt, tối đa 30 từ
+
+CÂU A:
+{cau_a}
+
+CÂU B:
+{cau_b}
+"""
+
+
+def so_hai_cau_trung(cau_a: str, cau_b: str, khoa_rieng: str = "") -> dict:
+    """Hoi mo hinh xem hai cau hoi co trung y nhau khong.
+
+    Chi duoc goi khi giang vien chu dong bam, va chi cho nhung cap ma
+    thuat toan da thay gan giong. Khong goi tu dong luc nguoi dung gui
+    cau hoi: lam vay la bat ho cho vai giay moi lan bam gui, va an vao
+    dung cai han muc ma tro giang dang can.
+    """
+    if che_do_hien_tai(khoa_rieng) != "gemini":
+        raise RuntimeError(
+            "Chức năng này cần mô hình AI. Hiện hệ thống đang chạy ở chế "
+            "độ ngoại tuyến nên bạn tự đối chiếu hai câu giúp nhé.")
+    try:
+        r, _ten = _goi_gemini_lan_luot(
+            "generateContent", _khoa_gemini(khoa_rieng),
+            {"contents": [{"parts": [{"text": MAU_SO_TRUNG.format(
+                cau_a=cau_a[:1500], cau_b=cau_b[:1500])}]}],
+             "generationConfig": {"temperature": 0.0,
+                                  "maxOutputTokens": 200}},
+            TIMEOUT_TRO_GIANG)
+    except Exception as loi:
+        raise RuntimeError(_giai_thich_loi(loi)) from loi
+
+    chu = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    ket = "KHONG_RO"
+    ly_do = ""
+    for dong in chu.splitlines():
+        d = dong.strip()
+        if d.upper().startswith("KET_LUAN:"):
+            ket = "TRUNG" if "TRUNG" in d.upper().split(":", 1)[1] else "KHAC"
+        elif d.upper().startswith("LY_DO:"):
+            ly_do = d.split(":", 1)[1].strip()
+    return {"ket_luan": ket, "ly_do": ly_do or chu[:200]}
+
+
 # Google thinh thoang tra 503 "high demand" trong vai giay roi lai binh
 # thuong. Neu hong mot phat la bo cuoc thi dung hom bao ve gap nghen la
 # man hinh hien loi do. Thu lai vai lan, cach quang tang dan.

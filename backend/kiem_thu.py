@@ -10,6 +10,7 @@ Chay:
 Luu y: bo kiem thu co thay doi du lieu (them cau hoi, doi mat khau tai
 khoan thu nghiem rieng). Nen chay tren CSDL vua seed lai.
 """
+import itertools
 import json
 import os
 
@@ -56,6 +57,23 @@ def nhom(ten):
     global _nhom
     _nhom = ten
     print(f"\n== {ten} ==")
+
+
+def _don_hang_cho(ten_dn):
+    """Xoa cac cau dang cho duyet cua mot nguoi.
+
+    Suat dong gop tinh theo so cau DANG cho duyet, nen du lieu con lai
+    tu cac lan chay truoc se lam cac bai kiem thu sau bao het suat oan.
+    """
+    from sqlalchemy import create_engine, text as _sql
+    from database import DATABASE_URL
+    may = create_engine(DATABASE_URL)
+    with may.begin() as k:
+        k.execute(_sql(
+            "delete from cau_hoi where trang_thai = 'cho_duyet' "
+            "and nguoi_dong_gop_id = (select id from nguoi_dung "
+            "where ten_dang_nhap = :t)"), {"t": ten_dn})
+    may.dispose()
 
 
 def kiem(ten, dieu_kien, ghi_chu=""):
@@ -221,27 +239,46 @@ mau = {"chuong_id": 1, "noi_dung": "Cau hoi kiem thu hop le",
        "dap_an_dung": "C", "giai_thich": "vi du", "do_kho": "de",
        "nguon": "Nguon kiem thu", "giay_phep": "CC BY 4.0"}
 
-s, r = goi("/api/cau-hoi", mau, token=tok["sv.hiep"])
+# He thong da co bo loc trung lap: gui hai lan cung mot noi dung thi
+# lan sau bi huy. Dung nhu mong doi, nhung bai kiem thu thi moi lan can
+# mot cau that su moi, nen dung ham duoi day thay vi dung lai mau.
+_dem_cau = itertools.count(1)
+
+
+def cau(**sua):
+    """Mot cau hoi hop le, noi dung khong trung voi bat ky cau nao."""
+    c = dict(mau)
+    c["noi_dung"] = f"{mau['noi_dung']} so {next(_dem_cau)} {hau_to}"
+    c.update(sua)
+    return c
+
+
+# Quyen dong gop la quyen kiem duoc, khong phai quyen cap san: phai da
+# nop bai thi, va so cau duoc treo cho duyet lon dan theo so cau da duoc
+# duyet. Don hang cho cua sv.hiep truoc de bai kiem thu nay khong vuong
+# vao han cua chinh cac lan chay truoc.
+_don_hang_cho("sv.hiep")
+s, r = goi("/api/cau-hoi", cau(), token=tok["sv.hiep"])
 kiem("dong gop cau hoi hop le", s == 200 and r.get("trang_thai") == "cho_duyet", r)
 id_moi = r.get("id")
 
-xau = dict(mau); xau["nguon"] = ""
+xau = cau(); xau["nguon"] = ""
 s, _ = goi("/api/cau-hoi", xau, token=tok["sv.hiep"])
 kiem("thieu nguon bi tu choi", s in (400, 422))
 
-xau = dict(mau); xau["dap_an_b"] = "A1"
+xau = cau(); xau["dap_an_b"] = "A1"
 s, _ = goi("/api/cau-hoi", xau, token=tok["sv.hiep"])
 kiem("bon dap an trung nhau bi tu choi", s == 400)
 
-xau = dict(mau); xau["noi_dung"] = "   "
+xau = cau(); xau["noi_dung"] = "   "
 s, _ = goi("/api/cau-hoi", xau, token=tok["sv.hiep"])
 kiem("noi dung rong bi tu choi", s in (400, 422))
 
-xau = dict(mau); xau["dap_an_dung"] = "E"
+xau = cau(); xau["dap_an_dung"] = "E"
 s, _ = goi("/api/cau-hoi", xau, token=tok["sv.hiep"])
 kiem("dap an dung ngoai ABCD bi tu choi", s in (400, 422))
 
-xau = dict(mau); xau["chuong_id"] = 99999
+xau = cau(); xau["chuong_id"] = 99999
 s, _ = goi("/api/cau-hoi", xau, token=tok["sv.hiep"])
 kiem("chuong khong ton tai bi tu choi", s == 404)
 
@@ -261,14 +298,16 @@ kiem("duyet lai khong cong diem lan hai",
      sau2["diem_thuong"] == sau["diem_thuong"],
      f'{sau["diem_thuong"]} -> {sau2["diem_thuong"]}')
 
-s, r = goi("/api/cau-hoi", mau, token=tok["sv.dat"])
-id_tu_choi = r["id"]
+_don_hang_cho("sv.dat")
+s, r = goi("/api/cau-hoi", cau(), token=tok["sv.dat"])
+kiem("gui duoc cau de thu tu choi", s == 200 and "id" in r, r)
+id_tu_choi = r.get("id")
 s, r = goi(f"/api/cau-hoi/{id_tu_choi}/tu-choi", {"ly_do": "Trung cau da co"},
            token=tok["gv.nhuong"])
 kiem("giang vien tu choi duoc cau hoi", s == 200, r)
 
 nhom("7. Sua va xoa noi dung")
-sua = dict(mau)
+sua = cau()
 sua["noi_dung"] = "Cau hoi kiem thu da duoc sua"
 s, r = goi(f"/api/cau-hoi/{id_moi}", sua, token=tok["gv.nhuong"], method="PUT")
 kiem("sua duoc cau hoi", s == 200, r)
@@ -277,15 +316,22 @@ kiem("sua noi dung cau da duyet -> quay lai hang cho",
 s, _ = goi(f"/api/cau-hoi/{id_moi}", sua, token=tok["sv.hiep"], method="PUT")
 kiem("sinh vien khong sua duoc cau hoi", s == 403)
 
-s, r = goi("/api/cau-hoi", mau, token=tok["gv.nhuong"])
+s, r = goi("/api/cau-hoi", cau(), token=tok["gv.nhuong"])
 id_xoa = r["id"]
 s, r = goi(f"/api/cau-hoi/{id_xoa}", token=tok["gv.nhuong"], method="DELETE")
 kiem("xoa duoc cau hoi chua dung", s == 200, r)
 
-s, _ = goi("/api/mon-hoc/1", token=tok["gv.nhuong"], method="DELETE")
-kiem("khong xoa duoc mon hoc con cau hoi", s == 400)
-s, _ = goi("/api/chuong/1", token=tok["gv.nhuong"], method="DELETE")
-kiem("khong xoa duoc chuong con cau hoi", s == 400)
+# Mon va chuong con du lieu thi phai hoi lai mot lan, chu khong chan
+# cung nhu truoc. Chan cung tao ra mot vong lap kin: khong xoa duoc
+# chuong vi con cau hoi, ma cau hoi da dung lai khong xoa duoc.
+s, r = goi("/api/mon-hoc/1", token=tok["gv.nhuong"], method="DELETE")
+kiem("xoa mon con du lieu thi doi xac nhan",
+     s == 409 and str(r.get("detail", "")).startswith("CAN_XAC_NHAN|"), r)
+s, r = goi("/api/chuong/1", token=tok["gv.nhuong"], method="DELETE")
+kiem("xoa chuong con du lieu thi doi xac nhan",
+     s == 409 and str(r.get("detail", "")).startswith("CAN_XAC_NHAN|"), r)
+kiem("loi canh bao noi ro se mat gi",
+     "câu hỏi" in str(r.get("detail", "")), r)
 
 s, r = goi("/api/mon-hoc", {"ma_mon": "TEST" + hau_to, "ten_mon": "Mon kiem thu"},
            token=tok["gv.nhuong"])
@@ -341,10 +387,23 @@ s, r = goi("/api/de-thi", {"ten_de": "De kiem thu", "mon_hoc_id": 1,
            token=tok["gv.nhuong"])
 kiem("tao duoc de thi", s == 200, r)
 id_de = r.get("id")
-s, r = goi("/api/de-thi", {"ten_de": "De qua lon", "mon_hoc_id": 1,
-                           "so_cau": 100, "thoi_gian_phut": 10},
+# Tu dung mot mon rieng chi co hai cau, roi xin mot de muoi cau trong
+# pham vi do. Khong dung mon co san nua: ngan hang lon dan qua tung lan
+# chay nen khong con con so co dinh nao chac chan la "qua lon".
+s, _mon_be = goi("/api/mon-hoc",
+                 {"ma_mon": "BE" + hau_to[:5], "ten_mon": "Mon be " + hau_to},
+                 token=tok["gv.nhuong"])
+s, _ch_be = goi("/api/chuong", {"mon_hoc_id": _mon_be["id"],
+                                "ten_chuong": "Chuong be " + hau_to},
+                token=tok["gv.nhuong"])
+for _i in range(2):
+    goi("/api/cau-hoi", cau(chuong_id=_ch_be["id"]), token=tok["gv.nhuong"])
+s, r = goi("/api/de-thi", {"ten_de": "De qua lon", "mon_hoc_id": _mon_be["id"],
+                           "so_cau": 10, "thoi_gian_phut": 10},
            token=tok["gv.nhuong"])
 kiem("chan de vuot so cau co san", s == 400, r)
+kiem("loi noi ro ngan hang dang co bao nhieu cau",
+     "2" in str(r.get("detail", "")), r)
 s, _ = goi("/api/de-thi", {"ten_de": "De vuot gioi han", "mon_hoc_id": 1,
                            "so_cau": 9999, "thoi_gian_phut": 10},
            token=tok["gv.nhuong"])
@@ -387,10 +446,18 @@ s, _ = goi(f"/api/bai-lam/{bai['bai_lam_id']}/nop", {"dap_an": []},
 kiem("khong nop duoc bai cua nguoi khac", s == 403)
 
 # Chon dung het de kiem tra thuat toan quy doi xao dap an
-s, kho = goi("/api/cau-hoi?moi_trang=100", token=tok["gv.nhuong"])
-tra_cuu = {c["id"]: c for c in kho["danh_sach"]}
-s, kho2 = goi("/api/cau-hoi?moi_trang=100&trang=2", token=tok["gv.nhuong"])
-tra_cuu.update({c["id"]: c for c in kho2["danh_sach"]})
+# Duyet HET cac trang chu khong chi hai trang dau: ngan hang lon dan
+# qua tung lan chay, den luc vuot hai tram cau thi cau can tim nam o
+# trang ba va bai kiem thu vo mat ma khong hieu vi sao.
+tra_cuu = {}
+_trang = 1
+while True:
+    s, _kho = goi(f"/api/cau-hoi?moi_trang=100&trang={_trang}",
+                  token=tok["gv.nhuong"])
+    tra_cuu.update({c["id"]: c for c in _kho.get("danh_sach", [])})
+    if _trang >= _kho.get("so_trang", 1):
+        break
+    _trang += 1
 dap = []
 for c in bai["cau_hoi"]:
     g = tra_cuu[c["cau_hoi_id"]]
@@ -1470,7 +1537,7 @@ if s == 200:
 # Sinh vien gui cau, giang vien duyet -> sinh vien duoc cong diem
 s, t0 = goi("/api/toi", token=tok["sv.dat"])
 diem0, gop0 = t0["diem_thuong"], t0["so_cau_dong_gop"]
-cau_sv = dict(mau)
+cau_sv = cau()
 cau_sv["noi_dung"] = "Cau sinh vien gui de thu cong diem " + hau_to
 s, r = goi("/api/cau-hoi", cau_sv, token=tok["sv.dat"])
 id_sv = r["id"]
@@ -1492,7 +1559,7 @@ kiem("duyet lai khong cong them diem", t2["diem_thuong"] == t1["diem_thuong"],
 
 # Giang vien soan cau -> KHONG co diem thuong, du nguoi duyet la nguoi khac
 s, g0 = goi("/api/toi", token=tok["gv.huyen"])
-cau_gv = dict(mau)
+cau_gv = cau()
 cau_gv["noi_dung"] = "Cau giang vien soan de thu cong diem " + hau_to
 s, r = goi("/api/cau-hoi", cau_gv, token=tok["gv.huyen"])
 id_gv = r["id"]
@@ -1509,7 +1576,7 @@ kiem("ho so sinh vien khong co o so cau da kiem duyet",
 
 # Tu duyet cau cua chinh minh thi khong co diem
 s, h0 = goi("/api/toi", token=tok["sv.hiep"])
-cau_tu = dict(mau)
+cau_tu = cau()
 cau_tu["noi_dung"] = "Cau tu gui tu duyet " + hau_to
 s, r = goi("/api/cau-hoi", cau_tu, token=tok["gv.nhuong"])
 s, _ = goi(f"/api/cau-hoi/{r['id']}/duyet", {}, token=tok["gv.nhuong"])
@@ -1517,6 +1584,218 @@ s, h1 = goi("/api/toi", token=tok["gv.nhuong"])
 kiem("tu duyet cau cua chinh minh khong duoc cong diem",
      h1["diem_thuong"] == 0, h1["diem_thuong"])
 
+
+
+nhom("Loc cau hoi trung lap")
+import trung_lap as _tl                                # noqa: E402
+kiem("chuan hoa bo hoa thuong, dau cau va khoang trang thua",
+     _tl.chuan_hoa("  Hiến pháp năm 2013 CÓ bao nhiêu chương??  ")
+     == "hiến pháp năm 2013 có bao nhiêu chương")
+kiem("hai cau chi khac hoa thuong la mot",
+     _tl.ma_bam("Di sản thừa kế gồm gì?")
+     == _tl.ma_bam("di sản thừa kế gồm gì"))
+kiem("khong bo dau tieng Viet khi chuan hoa",
+     _tl.ma_bam("có thể") != _tl.ma_bam("cho thể"))
+kiem("hai cau khac han thi do giong rat thap",
+     _tl.do_giong("Hạng của ma trận bằng 0 khi nào?",
+                  "Di sản thừa kế bao gồm những gì?") < 0.4)
+
+_don_hang_cho("sv.hiep")
+_ct = cau(noi_dung="Cau kiem tra loc trung lap " + hau_to)
+s, r = goi("/api/cau-hoi", _ct, token=tok["sv.hiep"])
+kiem("gui lan dau thi duoc nhan", s == 200, r)
+_ma_goc = r.get("id")
+
+# Gui lai y het, chi khac hoa thuong va dau cach -> phai bi huy
+_ct2 = cau(noi_dung="  CAU KIEM TRA LOC TRUNG LAP " + hau_to + "  ")
+s, r = goi("/api/cau-hoi", _ct2, token=tok["sv.dat"])
+kiem("cau trung het bi huy ngay, khong vao hang cho", s == 409, r)
+kiem("khong he lo noi dung cau dang cho duyet cua nguoi khac",
+     "y hệt" in str(r.get("detail", "")), r)
+
+# Cau gan giong thi VAN vao hang cho, chi bi danh dau
+s, _ = goi(f"/api/cau-hoi/{_ma_goc}/duyet", {}, token=tok["gv.nhuong"])
+_don_hang_cho("sv.dat")
+_ct3 = cau(noi_dung="Cau kiem tra loc trung lap " + hau_to + " phan hai")
+s, r = goi("/api/cau-hoi", _ct3, token=tok["sv.dat"])
+kiem("cau gan giong van duoc nhan vao hang cho", s == 200, r)
+_ma_nghi = r.get("id")
+s, hc = goi("/api/cau-hoi/cho-duyet", token=tok["gv.nhuong"])
+_mnghi = next((c for c in hc if c["id"] == _ma_nghi), None)
+kiem("cau gan giong bi danh dau nghi trung",
+     bool(_mnghi and _mnghi.get("nghi_trung")), _mnghi and _mnghi.get("do_giong"))
+kiem("hang cho kem san noi dung cau doi chieu",
+     bool(_mnghi and _mnghi["nghi_trung"].get("noi_dung")))
+kiem("ghi dung muc do giong",
+     bool(_mnghi) and 70 <= _mnghi.get("do_giong", 0) <= 100,
+     _mnghi and _mnghi.get("do_giong"))
+
+# Cau da duyet gui lai cung bi chan, va loi chi ro ma cau cu
+_don_hang_cho("sv.hoang")
+s, r = goi("/api/cau-hoi", cau(noi_dung=_ct["noi_dung"]),
+           token=tok["sv.hoang"])
+kiem("gui trung cau DA DUYET cung bi chan", s == 409, r)
+kiem("loi chi ro ma cau da co trong ngan hang",
+     f"#{_ma_goc}" in str(r.get("detail", "")), r)
+
+
+nhom("Hai giang vien khong duyet de len nhau")
+_don_hang_cho("sv.hiep")
+s, r = goi("/api/cau-hoi", cau(), token=tok["sv.hiep"])
+_ma_dua = r.get("id")
+s, _ = goi(f"/api/cau-hoi/{_ma_dua}/duyet?trang_thai_cu=cho_duyet", {},
+           token=tok["gv.nhuong"])
+kiem("nguoi bam truoc duyet duoc", s == 200, s)
+s, r = goi(f"/api/cau-hoi/{_ma_dua}/tu-choi?trang_thai_cu=cho_duyet",
+           {"ly_do": "Toi muon tu choi cau nay"}, token=tok["gv.huyen"])
+kiem("nguoi bam sau bi tu choi, khong ghi de", s == 409, r)
+kiem("loi noi ro ai da xu ly va xu ly kieu gi",
+     "duyệt" in str(r.get("detail", "")), r)
+s, kho_x = goi("/api/cau-hoi?trang_thai=da_duyet&moi_trang=100",
+               token=tok["gv.nhuong"])
+kiem("cau van giu nguyen quyet dinh cua nguoi bam truoc",
+     any(c["id"] == _ma_dua for c in kho_x.get("danh_sach", [])))
+# Khong gui kem trang thai thi van duyet lai duoc (dong cac bao cao)
+s, _ = goi(f"/api/cau-hoi/{_ma_dua}/duyet", {}, token=tok["gv.nhuong"])
+kiem("van duyet lai duoc cau da duyet khi khong co tranh chap", s == 200, s)
+
+
+nhom("Quyen dong gop phai kiem duoc")
+# Tai khoan vua lap thi KHONG co quyen gui cau hoi. Day moi la cho chan
+# spam that su: gioi han theo tai khoan vo nghia khi tai khoan mien phi,
+# con bat lam xong mot bai thi thi ke spam phai tra gia cho TUNG tai
+# khoan ao mot.
+_tk = "moi" + hau_to[:6]
+s, _ = goi("/api/dang-ky", {"ten_dang_nhap": _tk, "mat_khau": "Matkhau2026",
+                            "nhap_lai_mat_khau": "Matkhau2026",
+                            "vai_tro": "sinh_vien"})
+s, r = goi("/api/dang-nhap", {"ten_dang_nhap": _tk, "mat_khau": "Matkhau2026"})
+tok[_tk] = r.get("token")
+_cau_moi = cau()
+_cau_moi["noi_dung"] = "Cau tu tai khoan vua lap " + hau_to
+s, r = goi("/api/cau-hoi", _cau_moi, token=tok[_tk])
+kiem("tai khoan chua thi khong gui duoc cau hoi", s == 403, r)
+kiem("loi noi ro phai nop mot bai thi truoc",
+     "bài thi" in str(r.get("detail", "")), r)
+
+s, r = goi("/api/cau-hoi/1/bao-cao",
+           {"ly_do": "Cau nay sai dap an hoan toan"}, token=tok[_tk])
+kiem("tai khoan chua thi khong bao cao duoc", s == 403, r)
+
+# Nguoi da thi thi gui duoc, nhung chi mot cau mot luc khi chua co cau
+# nao duoc duyet.
+_don_hang_cho("sv.hoang")
+from database import SessionLocal as _SL1          # noqa: E402
+from models import NguoiDung as _ND1, CauHoi as _CH1   # noqa: E402
+_db1 = _SL1()
+_h = _db1.query(_ND1).filter(_ND1.ten_dang_nhap == "sv.hoang").first()
+_h.khoa_dong_gop = False
+_h.so_cau_bi_tu_choi = 0
+_db1.query(_CH1).filter(_CH1.nguoi_dong_gop_id == _h.id,
+                        _CH1.trang_thai == "da_duyet").update(
+    {"nguoi_dong_gop_id": None}, synchronize_session=False)
+_db1.commit()
+_db1.close()
+
+_c1 = cau(); _c1["noi_dung"] = "Cau thu suat mot " + hau_to
+s, r = goi("/api/cau-hoi", _c1, token=tok["sv.hoang"])
+kiem("nguoi da thi gui duoc cau dau tien", s == 200, r)
+_ma_c1 = r.get("id")
+_c2 = cau(); _c2["noi_dung"] = "Cau thu suat hai " + hau_to
+s, r = goi("/api/cau-hoi", _c2, token=tok["sv.hoang"])
+kiem("het suat thi cau thu hai bi chan", s == 429, r)
+kiem("loi noi ro con bao nhieu suat",
+     "suất" in str(r.get("detail", "")), r)
+
+# Duyet cau dau -> mo them mot suat
+s, _ = goi(f"/api/cau-hoi/{_ma_c1}/duyet", {}, token=tok["gv.nhuong"])
+s, r = goi("/api/cau-hoi", _c2, token=tok["sv.hoang"])
+kiem("duyet mot cau thi mo them mot suat", s == 200, r)
+_ma_c2 = r.get("id")
+
+# Bi tu choi nhieu ma chua co cau nao duoc duyet -> khoa quyen dong gop
+_don_hang_cho(_tk)
+_db1 = _SL1()
+_t = _db1.query(_ND1).filter(_ND1.ten_dang_nhap == _tk).first()
+_ma_tk = _t.id
+_db1.close()
+_ds_tu_choi = []
+for _i in range(3):
+    _db1 = _SL1()
+    _c = _CH1(chuong_id=1, noi_dung=f"Cau rac {_i} {hau_to}",
+              dap_an_a="A", dap_an_b="B", dap_an_c="C", dap_an_d="D",
+              dap_an_dung="A", nguon="x", giay_phep="y",
+              nguoi_dong_gop_id=_ma_tk, trang_thai="cho_duyet")
+    _db1.add(_c); _db1.commit(); _ds_tu_choi.append(_c.id); _db1.close()
+for _id in _ds_tu_choi:
+    goi(f"/api/cau-hoi/{_id}/tu-choi", {"ly_do": "Noi dung khong dat"},
+        token=tok["gv.nhuong"])
+_db1 = _SL1()
+_t = _db1.query(_ND1).filter(_ND1.id == _ma_tk).first()
+kiem("bi tu choi ba lan thi khoa quyen dong gop", bool(_t.khoa_dong_gop),
+     _t.so_cau_bi_tu_choi)
+_db1.close()
+
+s, r = goi(f"/api/nguoi-dung/{_ma_tk}/mo-khoa-dong-gop", {},
+           token=tok["sv.dat"])
+kiem("sinh vien khong tu mo khoa cho nguoi khac duoc", s == 403, s)
+s, r = goi(f"/api/nguoi-dung/{_ma_tk}/mo-khoa-dong-gop", {},
+           token=tok["gv.nhuong"])
+kiem("giang vien mo khoa lai duoc", s == 200, r)
+_db1 = _SL1()
+_t = _db1.query(_ND1).filter(_ND1.id == _ma_tk).first()
+kiem("mo khoa xong thi dem ve 0",
+     not _t.khoa_dong_gop and (_t.so_cau_bi_tu_choi or 0) == 0)
+_db1.close()
+
+
+nhom("Giang vien soan cau thi vao thang ngan hang")
+_cgv = cau()
+_cgv["noi_dung"] = "Cau do giang vien tu soan " + hau_to
+s, r = goi("/api/cau-hoi", _cgv, token=tok["gv.nhuong"])
+kiem("cau cua giang vien vao thang ngan hang",
+     s == 200 and r.get("trang_thai") == "da_duyet", r)
+s, r2 = goi(f"/api/cau-hoi?tu_khoa=giang%20vien%20tu%20soan%20{hau_to}",
+            token=tok["gv.nhuong"])
+kiem("cau do ghi lai dung nguoi duyet",
+     s == 200 and r2["tong"] >= 1, r2.get("tong"))
+
+
+nhom("Xoa han cau hoi da tung dung trong bai thi")
+# Tu tao mot cau RIENG roi gan no vao mot bai da nop, thay vi xoa mot
+# cau co san: bai kiem thu khong duoc pha du lieu ma cac nhom khac dung.
+from models import ChiTietBaiLam as _CT1, BaiLam as _BL1   # noqa: E402
+_db1 = _SL1()
+_hang_bai = _db1.query(_BL1.id).filter(_BL1.da_nop.is_(True)).first()
+_ma_bai = _hang_bai[0] if _hang_bai else None
+if _ma_bai:
+    _cx = _CH1(chuong_id=1, noi_dung="Cau de thu viec xoa " + hau_to,
+               dap_an_a="A", dap_an_b="B", dap_an_c="C", dap_an_d="D",
+               dap_an_dung="A", nguon="x", giay_phep="y",
+               trang_thai="da_duyet")
+    _db1.add(_cx); _db1.commit()
+    _ma_x = _cx.id
+    _db1.add(_CT1(bai_lam_id=_ma_bai, cau_hoi_id=_ma_x, thu_tu=99,
+                  thu_tu_dap_an="A,B,C,D", dap_an_chon="A", dung=True))
+    _db1.commit(); _db1.close()
+
+    s, r = goi(f"/api/cau-hoi/{_ma_x}", token=tok["gv.nhuong"],
+               method="DELETE")
+    kiem("xoa cau da dung thi doi xac nhan truoc",
+         s == 409 and str(r.get("detail", "")).startswith("CAN_XAC_NHAN|"), r)
+    kiem("canh bao noi ro so luot lam bai bi anh huong",
+         "lượt làm bài" in str(r.get("detail", "")), r)
+    s, r = goi(f"/api/cau-hoi/{_ma_x}?xac_nhan=true", token=tok["gv.nhuong"],
+               method="DELETE")
+    kiem("co xac nhan thi xoa duoc", s == 200, r)
+    _db1 = _SL1()
+    kiem("khong con dong chi tiet nao tro toi cau da xoa",
+         _db1.query(_CT1).filter(_CT1.cau_hoi_id == _ma_x).count() == 0)
+    kiem("bai lam cu van con nguyen",
+         _db1.query(_BL1).filter(_BL1.id == _ma_bai).count() == 1)
+    _db1.close()
+else:
+    _db1.close()
 
 
 nhom("Chan tai khoan ao va mat khau de doan")

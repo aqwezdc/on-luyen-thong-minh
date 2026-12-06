@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import ai_service
 import schemas
+import trung_lap
 from database import (
     LA_SQLITE, Base, SessionLocal, engine, get_db, nang_cap_cau_truc,
 )
@@ -649,20 +650,97 @@ def sua_mon(mon_hoc_id: int, du_lieu: schemas.MonHocIn,
     return {"thong_bao": "Đã cập nhật môn học"}
 
 
+# ==================================================================
+#   XOA SACH MOT NHANH DU LIEU
+#
+#   Truoc day khong xoa duoc cau hoi da xuat hien trong bai thi, ma
+#   cung khong xoa duoc chuong vi chuong con cau hoi - thanh ra mot
+#   vong lap kin: du lieu thu nghiem lam ban he thong vinh vien.
+#
+#   Gio cho xoa, nhung bat go xac nhan va noi ro cai gi se mat. Diem so
+#   da cham cua sinh vien KHONG doi, vi diem duoc luu san tren bai lam;
+#   thu mat la dong chi tiet cua rieng cau do khi xem lai bai.
+# ==================================================================
+def xoa_sach_cau_hoi(db: Session, ma_cau: list) -> dict:
+    """Xoa han cac cau hoi cung moi dong du lieu tro toi chung."""
+    if not ma_cau:
+        return {"cau_hoi": 0, "dong_bai_lam": 0}
+    dem = (db.query(func.count(ChiTietBaiLam.id))
+           .filter(ChiTietBaiLam.cau_hoi_id.in_(ma_cau)).scalar() or 0)
+    for bang, cot in ((ChiTietBaiLam, ChiTietBaiLam.cau_hoi_id),
+                      (CauHoiDeThi, CauHoiDeThi.cau_hoi_id),
+                      (BaoCaoCauHoi, BaoCaoCauHoi.cau_hoi_id),
+                      (LichSuTroGiang, LichSuTroGiang.cau_hoi_id),
+                      (TraLoiAI, TraLoiAI.cau_hoi_id)):
+        db.query(bang).filter(cot.in_(ma_cau)).delete(
+            synchronize_session=False)
+    db.query(CauHoi).filter(CauHoi.id.in_(ma_cau)).delete(
+        synchronize_session=False)
+    return {"cau_hoi": len(ma_cau), "dong_bai_lam": dem}
+
+
+def xoa_sach_de_thi(db: Session, ma_de: list) -> dict:
+    """Xoa han cac de thi cung toan bo bai lam cua chung."""
+    if not ma_de:
+        return {"de_thi": 0, "bai_lam": 0}
+    ma_bai = [x[0] for x in db.query(BaiLam.id)
+              .filter(BaiLam.de_thi_id.in_(ma_de)).all()]
+    if ma_bai:
+        db.query(ChiTietBaiLam).filter(
+            ChiTietBaiLam.bai_lam_id.in_(ma_bai)).delete(
+            synchronize_session=False)
+        db.query(BaiLam).filter(BaiLam.id.in_(ma_bai)).delete(
+            synchronize_session=False)
+    db.query(CauHoiDeThi).filter(CauHoiDeThi.de_thi_id.in_(ma_de)).delete(
+        synchronize_session=False)
+    db.query(DeThi).filter(DeThi.id.in_(ma_de)).delete(
+        synchronize_session=False)
+    return {"de_thi": len(ma_de), "bai_lam": len(ma_bai)}
+
+
+def can_xac_nhan(xac_nhan: bool, thiet_hai: str):
+    """Chan lai mot lan neu thao tac se lam mat du lieu that."""
+    if not xac_nhan:
+        raise HTTPException(409, "CAN_XAC_NHAN|" + thiet_hai)
+
+
 @app.delete("/api/mon-hoc/{mon_hoc_id}")
-def xoa_mon(mon_hoc_id: int,
+def xoa_mon(mon_hoc_id: int, xac_nhan: bool = False,
             nd: NguoiDung = Depends(yeu_cau_giang_vien),
             db: Session = Depends(get_db)):
+    """Xoa mon hoc keo theo moi chuong, cau hoi va de thi thuoc mon do."""
     m = lay_hoac_bao_loi(db, MonHoc, mon_hoc_id, "môn học")
-    so_cau = db.query(func.count(CauHoi.id)).join(Chuong).filter(
-        Chuong.mon_hoc_id == mon_hoc_id
-    ).scalar()
-    if so_cau:
-        raise HTTPException(
-            400, f"Môn học còn {so_cau} câu hỏi, hãy xóa câu hỏi trước"
-        )
-    if db.query(DeThi).filter(DeThi.mon_hoc_id == mon_hoc_id).first():
-        raise HTTPException(400, "Môn học đang có đề thi, không xóa được")
+    ma_chuong = [x[0] for x in db.query(Chuong.id)
+                 .filter(Chuong.mon_hoc_id == mon_hoc_id).all()]
+    ma_cau = ([x[0] for x in db.query(CauHoi.id)
+               .filter(CauHoi.chuong_id.in_(ma_chuong)).all()]
+              if ma_chuong else [])
+    dk = [DeThi.mon_hoc_id == mon_hoc_id]
+    if ma_chuong:
+        dk.append(DeThi.chuong_id.in_(ma_chuong))
+    ma_de = [x[0] for x in db.query(DeThi.id).filter(or_(*dk)).all()]
+
+    if ma_chuong or ma_cau or ma_de:
+        phan = []
+        if ma_chuong:
+            phan.append(f"{len(ma_chuong)} chương")
+        if ma_cau:
+            phan.append(f"{len(ma_cau)} câu hỏi")
+        if ma_de:
+            so_bai = (db.query(func.count(BaiLam.id))
+                      .filter(BaiLam.de_thi_id.in_(ma_de)).scalar() or 0)
+            phan.append(f"{len(ma_de)} đề thi"
+                        + (f" cùng {so_bai} lượt làm bài" if so_bai else ""))
+        can_xac_nhan(
+            xac_nhan,
+            "Xóa môn học này sẽ xóa luôn " + ", ".join(phan)
+            + ". Thao tác không hoàn tác được.")
+
+    xoa_sach_de_thi(db, ma_de)
+    xoa_sach_cau_hoi(db, ma_cau)
+    if ma_chuong:
+        db.query(Chuong).filter(Chuong.id.in_(ma_chuong)).delete(
+            synchronize_session=False)
     db.delete(m)
     db.commit()
     return {"thong_bao": "Đã xóa môn học"}
@@ -712,20 +790,38 @@ def sua_chuong(chuong_id: int, du_lieu: schemas.ChuongSuaIn,
 
 
 @app.delete("/api/chuong/{chuong_id}")
-def xoa_chuong(chuong_id: int,
+def xoa_chuong(chuong_id: int, xac_nhan: bool = False,
                nd: NguoiDung = Depends(yeu_cau_giang_vien),
                db: Session = Depends(get_db)):
+    """Xoa chuong keo theo moi cau hoi va de thi thuoc chuong do.
+
+    Truoc day phai xoa tay tung cau hoi truoc, ma cau da dung lai khong
+    xoa duoc - thanh ra chuong khong bao gio xoa noi.
+    """
     c = lay_hoac_bao_loi(db, Chuong, chuong_id, "chương")
-    so_cau = db.query(func.count(CauHoi.id)).filter(
-        CauHoi.chuong_id == chuong_id
-    ).scalar()
-    if so_cau:
-        raise HTTPException(400, f"Chương còn {so_cau} câu hỏi, hãy xóa câu hỏi trước")
-    if db.query(DeThi).filter(DeThi.chuong_id == chuong_id).first():
-        raise HTTPException(400, "Chương đang có đề thi, không xóa được")
+    ma_cau = [x[0] for x in db.query(CauHoi.id)
+              .filter(CauHoi.chuong_id == chuong_id).all()]
+    ma_de = [x[0] for x in db.query(DeThi.id)
+             .filter(DeThi.chuong_id == chuong_id).all()]
+    if ma_cau or ma_de:
+        phan = []
+        if ma_cau:
+            phan.append(f"{len(ma_cau)} câu hỏi")
+        if ma_de:
+            so_bai = (db.query(func.count(BaiLam.id))
+                      .filter(BaiLam.de_thi_id.in_(ma_de)).scalar() or 0)
+            phan.append(f"{len(ma_de)} đề thi"
+                        + (f" cùng {so_bai} lượt làm bài" if so_bai else ""))
+        can_xac_nhan(
+            xac_nhan,
+            f"Xóa chương này sẽ xóa luôn " + " và ".join(phan)
+            + ". Thao tác không hoàn tác được.")
+    k1 = xoa_sach_de_thi(db, ma_de)
+    k2 = xoa_sach_cau_hoi(db, ma_cau)
     db.delete(c)
     db.commit()
-    return {"thong_bao": "Đã xóa chương"}
+    return {"thong_bao": f"Đã xóa chương, {k2['cau_hoi']} câu hỏi và "
+                         f"{k1['de_thi']} đề thi"}
 
 
 # ==================================================================
@@ -778,29 +874,185 @@ def danh_sach_cau_hoi(
     }
 
 
+# Tran so cau duoc phep cho duyet cung luc, tinh theo muc tin nhiem.
+# Khong dat mot con so co dinh cho moi nguoi: gioi han theo tai khoan la
+# vo nghia khi tai khoan mien phi va tao trong nam giay. Thay vao do,
+# QUYEN dong gop phai KIEM duoc - tai khoan vua lap khong mang theo
+# quyen gi, nen lap bao nhieu tai khoan ao cung khong gui them duoc cau
+# nao neu khong chiu lam bai thi that.
+SO_CHO_DUYET_KHOI_DAU = 1
+SO_CHO_DUYET_TOI_DA = 10
+SO_LAN_TU_CHOI_THI_KHOA = 3
+SO_BAO_CAO_SAI_THI_KHOA = 3
+
+
+def so_cau_da_duyet_cua(db: Session, nd: NguoiDung) -> int:
+    """Dem thang trong CSDL thay vi giu mot cot rieng.
+
+    Giu them mot cot la giu them mot thu co the lech: giang vien xoa hay
+    tu choi lai mot cau thi cot do sai ngay, ma sai theo huong NOI LONG
+    - dung thu de tinh quyen thi khong duoc phep sai kieu do.
+    """
+    return (db.query(func.count(CauHoi.id))
+            .filter(CauHoi.nguoi_dong_gop_id == nd.id,
+                    CauHoi.trang_thai == "da_duyet").scalar() or 0)
+
+
+def suat_dong_gop(db: Session, nd: NguoiDung) -> int:
+    """Duoc phep co bao nhieu cau dang cho duyet cung mot luc.
+
+    Moi cau tung duoc duyet mo them mot suat. Nguoi dong gop that se
+    rong cua dan, con tai khoan lap ra de spam mai mai chi co mot suat.
+    """
+    return min(SO_CHO_DUYET_TOI_DA,
+               SO_CHO_DUYET_KHOI_DAU + so_cau_da_duyet_cua(db, nd))
+
+
+def kiem_quyen_dong_gop(db: Session, nd: NguoiDung):
+    """Ba cua ai cung phai di qua truoc khi gui duoc mot cau hoi.
+
+    Giang vien va quan tri khong vuong cua nao - ho la nguoi kiem duyet.
+    """
+    if nd.vai_tro in ("giang_vien", "admin"):
+        return
+
+    if nd.khoa_dong_gop:
+        raise HTTPException(
+            403,
+            "Quyền đóng góp câu hỏi của bạn đang tạm khóa do nhiều câu gửi "
+            "lên không đạt. Hãy liên hệ giảng viên để được mở lại.")
+
+    # Cua 1: phai la nguoi THAT SU co hoc. Mot tai khoan lap ra de spam
+    # se phai ngoi lam het mot bai thi cho MOI tai khoan - dat gap nhieu
+    # lan viec bam dang ky.
+    da_thi = (db.query(BaiLam.id)
+              .filter(BaiLam.sinh_vien_id == nd.id,
+                      BaiLam.da_nop.is_(True)).first())
+    if not da_thi:
+        raise HTTPException(
+            403,
+            "Hãy làm và nộp ít nhất một bài thi trước khi gửi câu hỏi đóng "
+            "góp. Có làm bài thì mới biết câu hỏi trong hệ thống đang ra "
+            "theo kiểu nào.")
+
+    # Cua 2: so cau duoc treo cho duyet lon dan theo so cau da duoc duyet.
+    dang_cho = (db.query(func.count(CauHoi.id))
+                .filter(CauHoi.nguoi_dong_gop_id == nd.id,
+                        CauHoi.trang_thai == "cho_duyet").scalar() or 0)
+    suat = suat_dong_gop(db, nd)
+    if dang_cho >= suat:
+        raise HTTPException(
+            429,
+            f"Bạn đang có {dang_cho} câu chờ giảng viên duyệt, đã hết suất "
+            f"({suat} câu). Hãy đợi các câu này được xử lý — mỗi câu được "
+            "duyệt sẽ mở thêm một suất cho bạn.")
+
+
+def kho_so_sanh(db: Session, chuong_id: int, bo_qua: int = None):
+    """Cac cau dang co trong CUNG MOT MON, de doi chieu trung lap.
+
+    So trong pham vi mon chu khong rieng chuong: nguoi dong gop rat hay
+    chon nham chuong, va mot cau trung van la trung du no nam o chuong
+    nao. Cung khong so ca ngan hang, vi cau cua mon khac thi gan nhu
+    chac chan khong trung, ma so het thi cham.
+    """
+    c = db.query(Chuong).filter(Chuong.id == chuong_id).first()
+    if not c:
+        return []
+    q = (db.query(CauHoi.id, CauHoi.noi_dung)
+         .join(Chuong, Chuong.id == CauHoi.chuong_id)
+         .filter(Chuong.mon_hoc_id == c.mon_hoc_id,
+                 CauHoi.trang_thai.in_(("da_duyet", "cho_duyet"))))
+    if bo_qua:
+        q = q.filter(CauHoi.id != bo_qua)
+    return q.all()
+
+
+def soat_trung_lap(db: Session, noi_dung: str, chuong_id: int,
+                   bo_qua: int = None):
+    """Tra ve (ma_cau_trung_het, ma_cau_nghi_trung, do_giong_phan_tram)."""
+    khoa = trung_lap.ma_bam(noi_dung)
+    c = db.query(Chuong).filter(Chuong.id == chuong_id).first()
+    trung = None
+    if c:
+        trung = (db.query(CauHoi)
+                 .join(Chuong, Chuong.id == CauHoi.chuong_id)
+                 .filter(Chuong.mon_hoc_id == c.mon_hoc_id,
+                         CauHoi.khoa_trung == khoa,
+                         CauHoi.trang_thai.in_(("da_duyet", "cho_duyet")),
+                         CauHoi.id != (bo_qua or -1))
+                 .first())
+    if trung:
+        return trung, None, 100
+
+    ma, diem = trung_lap.tim_cau_giong(
+        noi_dung, kho_so_sanh(db, chuong_id, bo_qua))
+    if ma and diem >= trung_lap.NGUONG_NGHI:
+        return None, ma, round(diem * 100)
+    return None, None, 0
+
+
+def dap_lai_trung(cu: CauHoi) -> str:
+    """Loi bao khi cau gui len trung voi mot cau da co.
+
+    Neu cau cu dang cho duyet thi KHONG he lo noi dung cua no: do la bai
+    nguoi khac gui len, chua ai duyet, khong co ly do gi cho nguoi la
+    doc duoc.
+    """
+    if cu.trang_thai == "cho_duyet":
+        return ("Đã có người gửi một câu hỏi y hệt và câu đó đang chờ "
+                "giảng viên duyệt, nên câu của bạn không được ghi lại. "
+                "Hãy thử đóng góp một câu khác.")
+    return (f"Câu hỏi này đã có trong ngân hàng (mã #{cu.id}), nên không "
+            "được ghi lại. Bạn xem lại ở mục Ngân hàng câu hỏi nhé.")
+
+
 @app.post("/api/cau-hoi")
 def dong_gop_cau_hoi(du_lieu: schemas.CauHoiIn,
                      nd: NguoiDung = Depends(nguoi_dung_hien_tai),
                      db: Session = Depends(get_db)):
-    """Ai cũng được đóng góp, nhưng luôn vào hàng chờ duyệt."""
+    """Giang vien soan thi vao thang ngan hang; sinh vien thi qua hang cho.
+
+    Bat giang vien tu bam duyet cau cua chinh minh la mot thu tuc thua:
+    ho chinh la nguoi co tham quyen duyet, va he thong van ghi lai ho la
+    nguoi duyet nen van truy duoc trach nhiem.
+    """
     try:
         du_lieu.kiem_tra_bon_dap_an()
     except ValueError as loi:
         raise HTTPException(400, str(loi))
     lay_hoac_bao_loi(db, Chuong, du_lieu.chuong_id, "chương")
+    kiem_quyen_dong_gop(db, nd)
 
+    # Loc trung lap TRUOC khi ghi. Cau trung het thi huy luon, khong de
+    # no vao hang cho lam ton thi gio cua giang vien; cau gan giong thi
+    # van nhan nhung danh dau de giang vien doi chieu.
+    trung, nghi, giong = soat_trung_lap(db, du_lieu.noi_dung,
+                                        du_lieu.chuong_id)
+    if trung:
+        raise HTTPException(409, dap_lai_trung(trung))
+
+    tu_duyet = nd.vai_tro in ("giang_vien", "admin")
     ch = CauHoi(
         **du_lieu.model_dump(exclude={"sinh_boi_ai"}),
         sinh_boi_ai=False,
         nguoi_dong_gop_id=nd.id,
-        trang_thai="cho_duyet",
+        trang_thai="da_duyet" if tu_duyet else "cho_duyet",
+        khoa_trung=trung_lap.ma_bam(du_lieu.noi_dung),
+        nghi_trung_id=nghi,
+        do_giong=giong if nghi else 0,
     )
+    if tu_duyet:
+        ch.nguoi_duyet_id = nd.id
+        ch.ngay_duyet = datetime.utcnow()
     db.add(ch)
     nd.so_cau_dong_gop = (nd.so_cau_dong_gop or 0) + 1
     db.commit()
     db.refresh(ch)
     return {"id": ch.id, "trang_thai": ch.trang_thai,
-            "thong_bao": "Đã gửi câu hỏi, chờ giảng viên kiểm duyệt"}
+            "thong_bao": ("Đã thêm câu hỏi vào ngân hàng"
+                          if tu_duyet
+                          else "Đã gửi câu hỏi, chờ giảng viên kiểm duyệt")}
 
 
 @app.put("/api/cau-hoi/{cau_hoi_id}")
@@ -841,43 +1093,91 @@ def sua_cau_hoi(cau_hoi_id: int, du_lieu: schemas.CauHoiIn,
 
 
 @app.delete("/api/cau-hoi/{cau_hoi_id}")
-def xoa_cau_hoi(cau_hoi_id: int,
+def xoa_cau_hoi(cau_hoi_id: int, xac_nhan: bool = False,
                 nd: NguoiDung = Depends(yeu_cau_giang_vien),
                 db: Session = Depends(get_db)):
-    """Câu đã dùng trong bài thi thì không xóa, chỉ được từ chối.
+    """Xoa han mot cau hoi, ke ca cau da tung xuat hien trong bai thi.
 
-    Xóa sẽ làm mất lịch sử làm bài của sinh viên. Từ chối vẫn giữ lịch
-    sử mà câu hỏi không còn xuất hiện trong đề mới.
+    Cau da dung thi hoi lai mot lan truoc khi xoa. Diem so da cham cua
+    sinh vien khong doi - diem duoc luu san tren bai lam; thu mat chi la
+    dong chi tiet cua rieng cau nay khi xem lai bai.
+
+    Neu chi muon cau hoi bien khoi cac de thi moi ma van giu nguyen bai
+    cu thi dung chuc nang Tu choi, khong can xoa.
     """
-    ch = lay_hoac_bao_loi(db, CauHoi, cau_hoi_id, "câu hỏi")
-    if cau_hoi_da_dung_chua(db, cau_hoi_id):
-        raise HTTPException(
-            400,
-            "Câu hỏi đã xuất hiện trong bài thi của sinh viên nên không xóa "
-            "được. Hãy dùng chức năng Từ chối để loại khỏi các đề thi mới.",
-        )
-    db.query(BaoCaoCauHoi).filter(
-        BaoCaoCauHoi.cau_hoi_id == cau_hoi_id
-    ).delete(synchronize_session=False)
-    db.delete(ch)
+    lay_hoac_bao_loi(db, CauHoi, cau_hoi_id, "câu hỏi")
+    dem = (db.query(func.count(ChiTietBaiLam.id))
+           .filter(ChiTietBaiLam.cau_hoi_id == cau_hoi_id).scalar() or 0)
+    if dem:
+        can_xac_nhan(
+            xac_nhan,
+            f"Câu hỏi này đã xuất hiện trong {dem} lượt làm bài. Xóa hẳn "
+            "thì các lượt đó mất dòng chi tiết của riêng câu này khi xem "
+            "lại, điểm đã chấm vẫn giữ nguyên. Nếu chỉ muốn câu không còn "
+            "vào đề mới thì dùng Từ chối thay vì xóa.")
+    kq = xoa_sach_cau_hoi(db, [cau_hoi_id])
     db.commit()
-    return {"thong_bao": "Đã xóa câu hỏi"}
+    return {"thong_bao": "Đã xóa câu hỏi"
+                         + (f" và {kq['dong_bai_lam']} dòng trong các bài "
+                            "làm cũ" if kq["dong_bai_lam"] else "")}
+
+
+def gianh_quyen_xu_ly(db: Session, ch: CauHoi, trang_thai_cu: str = None):
+    """Chan hai giang vien xu ly de len nhau cung mot cau.
+
+    Vai nguoi duyet song song thi rat de hai nguoi mo cung mot cau trong
+    hang cho. Truoc day nguoi bam sau am tham ghi de len quyet dinh cua
+    nguoi bam truoc - duyet mot cau vua bi tu choi, hoac nguoc lai, ma
+    khong ai hay biet.
+
+    Cach kiem: giao dien gui kem TRANG THAI NO DANG NHIN THAY. Neu trang
+    thai that da khac di thi co nguoi vua xu ly xong, va thao tac nay bi
+    tu choi. Khong chan cung theo kieu "chi duoc xu ly cau dang cho
+    duyet", vi giang vien van can duyet lai mot cau da duyet de dong cac
+    bao cao ve no - do la thao tac hop le, khong phai tranh chap.
+    """
+    if not trang_thai_cu or trang_thai_cu == ch.trang_thai:
+        return
+    ai = (ch.nguoi_duyet.ho_ten or ch.nguoi_duyet.ten_dang_nhap) \
+        if ch.nguoi_duyet else "người khác"
+    viec = {"da_duyet": "duyệt", "tu_choi": "từ chối"}.get(
+        ch.trang_thai, "xử lý")
+    raise HTTPException(
+        409,
+        f"Câu hỏi này vừa được {ai} {viec} rồi, bạn không ghi đè lên được. "
+        "Hàng chờ sẽ tự làm mới để bạn thấy đúng tình hình hiện tại.")
 
 
 @app.get("/api/cau-hoi/cho-duyet")
 def hang_cho_duyet(nd: NguoiDung = Depends(yeu_cau_giang_vien),
                    db: Session = Depends(get_db)):
-    ds = db.query(CauHoi).filter(
-        CauHoi.trang_thai == "cho_duyet"
-    ).order_by(CauHoi.so_lan_bi_bao_cao.desc(), CauHoi.id).all()
-    return [tom_tat_cau_hoi(c) for c in ds]
+    ds = (db.query(CauHoi).filter(CauHoi.trang_thai == "cho_duyet")
+          .order_by(CauHoi.do_giong.desc(),
+                    CauHoi.so_lan_bi_bao_cao.desc(), CauHoi.id).all())
+    # Lay mot luot noi dung cac cau bi nghi trung, thay vi mot truy van
+    # cho moi cau trong hang cho.
+    ma_nghi = [c.nghi_trung_id for c in ds if c.nghi_trung_id]
+    doi_chieu = {}
+    if ma_nghi:
+        for x in db.query(CauHoi).filter(CauHoi.id.in_(ma_nghi)).all():
+            doi_chieu[x.id] = {"id": x.id, "noi_dung": x.noi_dung,
+                               "trang_thai": x.trang_thai}
+    kq = []
+    for c in ds:
+        d = tom_tat_cau_hoi(c)
+        if c.nghi_trung_id and c.nghi_trung_id in doi_chieu:
+            d["nghi_trung"] = doi_chieu[c.nghi_trung_id]
+            d["do_giong"] = c.do_giong or 0
+        kq.append(d)
+    return kq
 
 
 @app.post("/api/cau-hoi/{cau_hoi_id}/duyet")
-def duyet_cau_hoi(cau_hoi_id: int,
+def duyet_cau_hoi(cau_hoi_id: int, trang_thai_cu: str = None,
                   nd: NguoiDung = Depends(yeu_cau_giang_vien),
                   db: Session = Depends(get_db)):
     ch = lay_hoac_bao_loi(db, CauHoi, cau_hoi_id, "câu hỏi")
+    gianh_quyen_xu_ly(db, ch, trang_thai_cu)
     ch.trang_thai = "da_duyet"
     ch.ly_do_tu_choi = ""
     ch.nguoi_duyet_id = nd.id
@@ -916,9 +1216,11 @@ def duyet_cau_hoi(cau_hoi_id: int,
 
 @app.post("/api/cau-hoi/{cau_hoi_id}/tu-choi")
 def tu_choi_cau_hoi(cau_hoi_id: int, du_lieu: schemas.DuyetIn,
+                    trang_thai_cu: str = None,
                     nd: NguoiDung = Depends(yeu_cau_giang_vien),
                     db: Session = Depends(get_db)):
     ch = lay_hoac_bao_loi(db, CauHoi, cau_hoi_id, "câu hỏi")
+    gianh_quyen_xu_ly(db, ch, trang_thai_cu)
     ch.trang_thai = "tu_choi"
     ch.ly_do_tu_choi = (du_lieu.ly_do or "").strip() or "Không đạt yêu cầu"
     ch.nguoi_duyet_id = nd.id
@@ -926,8 +1228,54 @@ def tu_choi_cau_hoi(cau_hoi_id: int, du_lieu: schemas.DuyetIn,
     db.query(BaoCaoCauHoi).filter(
         BaoCaoCauHoi.cau_hoi_id == cau_hoi_id
     ).update({"da_xu_ly": True}, synchronize_session=False)
+
+    # Dem so lan bi tu choi cua nguoi gui. Nguoi gui nghiem tuc thi thinh
+    # thoang bi tu choi mot cau la binh thuong, nen chi khoa khi CHUA co
+    # cau nao duoc duyet - tuc la ca qua trinh dong gop chi toan cau hong.
+    them = ""
+    nguoi = ch.nguoi_dong_gop
+    if nguoi and nguoi.vai_tro == "sinh_vien":
+        nguoi.so_cau_bi_tu_choi = (nguoi.so_cau_bi_tu_choi or 0) + 1
+        if (nguoi.so_cau_bi_tu_choi >= SO_LAN_TU_CHOI_THI_KHOA
+                and so_cau_da_duyet_cua(db, nguoi) == 0
+                and not nguoi.khoa_dong_gop):
+            nguoi.khoa_dong_gop = True
+            them = (f" Tài khoản {nguoi.ten_dang_nhap} đã bị khóa quyền "
+                    "đóng góp vì gửi lên nhiều câu không đạt mà chưa có "
+                    "câu nào được duyệt.")
     db.commit()
-    return {"thong_bao": "Đã từ chối câu hỏi"}
+    return {"thong_bao": "Đã từ chối câu hỏi." + them}
+
+
+@app.post("/api/cau-hoi/{cau_hoi_id}/hoi-ai-trung")
+def hoi_ai_trung(cau_hoi_id: int,
+                 nd: NguoiDung = Depends(yeu_cau_giang_vien),
+                 db: Session = Depends(get_db)):
+    """Nho mo hinh phan xu mot cap cau nghi trung.
+
+    Chi chay khi giang vien chu dong bam, va chi voi cap ma thuat toan
+    da danh dau san - nen toan he thong chi ton mot luot goi cho dung
+    nhung truong hop con phan van that. Mo hinh chi dua y kien, nguoi
+    bam nut van la nguoi quyet dinh.
+    """
+    ch = lay_hoac_bao_loi(db, CauHoi, cau_hoi_id, "câu hỏi")
+    if not ch.nghi_trung_id:
+        raise HTTPException(400, "Câu này không bị đánh dấu nghi trùng")
+    cu = db.query(CauHoi).filter(CauHoi.id == ch.nghi_trung_id).first()
+    if not cu:
+        raise HTTPException(404, "Câu đối chiếu không còn trong hệ thống")
+
+    khoa_rieng = khoa_ai_cua(nd)
+    kiem_han_muc(db, nd, khoa_rieng)
+    try:
+        kq = ai_service.so_hai_cau_trung(ch.noi_dung, cu.noi_dung, khoa_rieng)
+    except ValueError as loi:
+        raise HTTPException(400, str(loi))
+    except RuntimeError as loi:
+        raise HTTPException(502, str(loi))
+    ghi_luot_dung(db, nd, khoa_rieng)
+    return {"ket_luan": kq["ket_luan"], "ly_do": kq["ly_do"],
+            "do_giong": ch.do_giong or 0, "cau_doi_chieu_id": cu.id}
 
 
 @app.post("/api/cau-hoi/{cau_hoi_id}/bao-cao")
@@ -957,6 +1305,11 @@ def bao_cao_cau_hoi(cau_hoi_id: int, du_lieu: schemas.BaoCaoIn,
     # Giang vien va quan tri sua truc tiep duoc nen khong can bao cao;
     # ho cung khong phai lam bai nen khong qua duoc kiem tra duoi day.
     if nd.vai_tro == "sinh_vien":
+        if nd.khoa_bao_cao:
+            raise HTTPException(
+                403,
+                "Quyền báo cáo của bạn đang tạm khóa do nhiều lần báo cáo "
+                "không đúng. Hãy liên hệ giảng viên để được mở lại.")
         da_lam = (db.query(ChiTietBaiLam.id)
                   .join(BaiLam, BaiLam.id == ChiTietBaiLam.bai_lam_id)
                   .filter(ChiTietBaiLam.cau_hoi_id == cau_hoi_id,
@@ -1001,6 +1354,28 @@ def bao_cao_cau_hoi(cau_hoi_id: int, du_lieu: schemas.BaoCaoIn,
     }
 
 
+@app.post("/api/nguoi-dung/{nguoi_dung_id}/mo-khoa-dong-gop")
+def mo_khoa_dong_gop(nguoi_dung_id: int,
+                     nd: NguoiDung = Depends(yeu_cau_giang_vien),
+                     db: Session = Depends(get_db)):
+    """Mo lai quyen dong gop va bao cao cho mot nguoi hoc.
+
+    Khoa tu dong chi la cai phanh, khong phai ban an. Nguoi that su muon
+    dong gop ma lo gui vai cau hong van phai co duong quay lai, va duong
+    do di qua giang vien chu khong qua mot bo dem.
+    """
+    n = lay_hoac_bao_loi(db, NguoiDung, nguoi_dung_id, "người dùng")
+    if n.vai_tro != "sinh_vien":
+        raise HTTPException(400, "Chỉ áp dụng cho tài khoản sinh viên")
+    n.khoa_dong_gop = False
+    n.khoa_bao_cao = False
+    n.so_cau_bi_tu_choi = 0
+    n.so_bao_cao_bi_bo_qua = 0
+    db.commit()
+    return {"thong_bao": f"Đã mở lại quyền đóng góp và báo cáo cho "
+                         f"{n.ho_ten or n.ten_dang_nhap}"}
+
+
 @app.get("/api/bao-cao")
 def danh_sach_bao_cao(chua_xu_ly: bool = True,
                       nd: NguoiDung = Depends(yeu_cau_giang_vien),
@@ -1036,8 +1411,21 @@ def bo_qua_bao_cao(bao_cao_id: int,
             BaoCaoCauHoi.da_xu_ly.is_(False),
         ).scalar()
         b.cau_hoi.so_lan_bi_bao_cao = con_lai
+
+    # Bo qua nghia la bao cao khong dung. Vai lan thi khong sao, nhung
+    # bao cao bua lien tuc la mot kieu pha hoai khac: no bat giang vien
+    # doc lai nhung cau khong co van de gi.
+    them = ""
+    nguoi = b.nguoi_bao_cao
+    if nguoi and nguoi.vai_tro == "sinh_vien":
+        nguoi.so_bao_cao_bi_bo_qua = (nguoi.so_bao_cao_bi_bo_qua or 0) + 1
+        if (nguoi.so_bao_cao_bi_bo_qua >= SO_BAO_CAO_SAI_THI_KHOA
+                and not nguoi.khoa_bao_cao):
+            nguoi.khoa_bao_cao = True
+            them = (f" Tài khoản {nguoi.ten_dang_nhap} đã bị khóa quyền "
+                    "báo cáo vì nhiều lần báo cáo không đúng.")
     db.commit()
-    return {"thong_bao": "Đã bỏ qua báo cáo này"}
+    return {"thong_bao": "Đã bỏ qua báo cáo này." + them}
 
 
 # ==================================================================
@@ -1258,6 +1646,32 @@ def don_bo_nho_hong_ma():
         db.close()
 
 
+def bu_khoa_trung():
+    """Tinh khoa chong trung cho cac cau da co tu truoc.
+
+    Cot nay moi them nen cau cu deu dang rong - khong bu thi phep bat
+    trung chi hoat dong voi cau gui sau nay, con ca ngan hang cu thi
+    van gui trung thoai mai.
+    """
+    db = SessionLocal()
+    try:
+        ds = (db.query(CauHoi)
+              .filter(or_(CauHoi.khoa_trung.is_(None),
+                          CauHoi.khoa_trung == "")).all())
+        if not ds:
+            return
+        for c in ds:
+            c.khoa_trung = trung_lap.ma_bam(c.noi_dung)
+        db.commit()
+        print(f"[chong trung] da tinh khoa cho {len(ds)} cau hoi cu.")
+    except Exception as loi:
+        db.rollback()
+        print(f"[chong trung] khong tinh duoc khoa: {loi}")
+    finally:
+        db.close()
+
+
+bu_khoa_trung()
 don_bo_nho_hong_ma()
 
 
@@ -2431,6 +2845,8 @@ def tom_tat_quan_tri(n: NguoiDung):
         "nguoi_phe_chuan": n.nguoi_phe_chuan or "",
         "ngay_phe_chuan": n.ngay_phe_chuan.isoformat() if n.ngay_phe_chuan else None,
         "ly_do_tu_choi": n.ly_do_tu_choi or "",
+        "khoa_dong_gop": bool(n.khoa_dong_gop),
+        "khoa_bao_cao": bool(n.khoa_bao_cao),
         "ngay_tao": n.ngay_tao.isoformat() if n.ngay_tao else None,
     }
 

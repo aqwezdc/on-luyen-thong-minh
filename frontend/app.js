@@ -972,26 +972,48 @@ function hopThoaiChuong(monId, chuongId) {
   });
 }
 
-async function xoaMon(id) {
-  if (!await hoiXacNhan('Xóa môn học',
-      'Xóa môn học này? Các chương và câu hỏi thuộc môn cũng sẽ mất theo.',
-      'Xóa môn học', true)) return;
+/* Xoa mot thu co the keo theo du lieu that.
+
+   May chu tra ma 409 kem chuoi "CAN_XAC_NHAN|<thiet hai>" khi thao tac
+   se lam mat du lieu. Khi do hoi lai lan hai, lan nay noi ro mat cai gi,
+   roi goi lai kem xac_nhan=true. Hoi hai lan nghe phien, nhung xoa nham
+   mot chuong co bai lam that thi khong lay lai duoc. */
+async function xoaCoCanhBao(duongDan, tieuDe, hoiLanDau, nhanNut) {
+  if (!await hoiXacNhan(tieuDe, hoiLanDau, nhanNut, true)) return false;
   try {
-    await goi('/api/mon-hoc/' + id, { method: 'DELETE' });
-    await taiDanhMuc();
-    await taiMonHoc();
-  } catch (loi) { baoLoi(loi.message); }
+    await goi(duongDan, { method: 'DELETE' });
+    return true;
+  } catch (loi) {
+    const tin = String(loi.message || '');
+    if (!tin.startsWith('CAN_XAC_NHAN|')) { baoLoi(tin); return false; }
+    const thietHai = tin.slice('CAN_XAC_NHAN|'.length);
+    if (!await hoiXacNhan('Xác nhận lần nữa', thietHai,
+                          'Tôi hiểu, xóa hẳn', true)) return false;
+    try {
+      const n = duongDan.includes('?') ? '&' : '?';
+      const d = await goi(duongDan + n + 'xac_nhan=true', { method: 'DELETE' });
+      if (d && d.thong_bao) baoTin(d.thong_bao, 'ok');
+      return true;
+    } catch (loi2) { baoLoi(loi2.message); return false; }
+  }
+}
+
+async function xoaMon(id) {
+  const xong = await xoaCoCanhBao('/api/mon-hoc/' + id, 'Xóa môn học',
+    'Xóa môn học này? Các chương và câu hỏi thuộc môn cũng sẽ mất theo.',
+    'Xóa môn học');
+  if (!xong) return;
+  await taiDanhMuc();
+  await taiMonHoc();
 }
 
 async function xoaChuong(id) {
-  if (!await hoiXacNhan('Xóa chương',
-      'Xóa chương này? Các câu hỏi thuộc chương cũng sẽ mất theo.',
-      'Xóa chương', true)) return;
-  try {
-    await goi('/api/chuong/' + id, { method: 'DELETE' });
-    await taiDanhMuc();
-    await taiMonHoc();
-  } catch (loi) { baoLoi(loi.message); }
+  const xong = await xoaCoCanhBao('/api/chuong/' + id, 'Xóa chương',
+    'Xóa chương này? Các câu hỏi thuộc chương cũng sẽ mất theo.',
+    'Xóa chương');
+  if (!xong) return;
+  await taiDanhMuc();
+  await taiMonHoc();
 }
 
 /* ==================================================================
@@ -1177,14 +1199,12 @@ async function suaCauHoi(id) {
 }
 
 async function xoaCauHoi(id) {
-  if (!await hoiXacNhan('Xóa câu hỏi',
-      'Xóa hẳn câu hỏi này khỏi ngân hàng? Thao tác này không hoàn lại được.',
-      'Xóa câu hỏi', true)) return;
-  try {
-    await goi('/api/cau-hoi/' + id, { method: 'DELETE' });
-    await taiCauHoi();
-    await lamMoiSoLieu();
-  } catch (loi) { baoLoi(loi.message); }
+  const xong = await xoaCoCanhBao('/api/cau-hoi/' + id, 'Xóa câu hỏi',
+    'Xóa hẳn câu hỏi này khỏi ngân hàng? Thao tác này không hoàn lại được.',
+    'Xóa câu hỏi');
+  if (!xong) return;
+  await taiCauHoi();
+  await lamMoiSoLieu();
 }
 
 /* ==================================================================
@@ -1237,6 +1257,7 @@ async function taiHangCho() {
           ${c.sinh_boi_ai ? '<span class="nhan n-ai">Do AI sinh</span>' : ''}
           ${c.so_lan_bi_bao_cao ? `<span class="nhan n-tuchoi">Bị ${c.so_lan_bi_bao_cao} người báo cáo</span>` : ''}
           <span class="nhan n-xam">Câu số ${c.id}</span>
+          ${c.nghi_trung ? `<span class="nhan n-tuchoi">Nghi trùng ${c.do_giong}%</span>` : ''}
         </div>
         <div class="dau-moc cho">Chờ<small>kiểm duyệt</small></div>
       </div>
@@ -1249,21 +1270,61 @@ async function taiHangCho() {
         </tr>`).join('')}
       </tbody></table></div>
       ${c.giai_thich ? `<div class="giai-thich">${thoat(c.giai_thich)}</div>` : ''}
+      ${c.nghi_trung ? `<div class="khoi-trung">
+        <div class="nhan-trung">Giống ${c.do_giong}% với câu
+          ${c.nghi_trung.trang_thai === 'da_duyet'
+            ? `đã có trong ngân hàng (mã #${c.nghi_trung.id})`
+            : `khác cũng đang chờ duyệt (mã #${c.nghi_trung.id})`}</div>
+        <div class="cau-trung">${thoat(c.nghi_trung.noi_dung)}</div>
+        <div class="hang-nut">
+          <button class="phu nho" onclick="hoiAiTrung(${c.id})"
+                  title="Nhờ AI xem hai câu này có hỏi cùng một kiến thức không">
+            ✦ Hỏi AI xem có trùng không</button>
+        </div>
+        <div id="aiTrung${c.id}" class="nho-xam"></div>
+      </div>` : ''}
       <div class="nho-xam" style="margin-top:11px">
         ${thoat(c.ten_mon)}<span class="ngat"></span>${thoat(c.ten_chuong)}<span class="ngat"></span>Người gửi: ${thoat(c.nguoi_dong_gop || 'Không rõ')}<br>
         Nguồn: ${thoat(c.nguon)}<span class="ngat"></span>Giấy phép: ${thoat(c.giay_phep)}
       </div>
       <div class="hang-nut">
-        <button class="luc nho" onclick="duyet(${c.id})">Duyệt</button>
-        <button class="do nho" onclick="tuChoi(${c.id})">Từ chối</button>
+        <button class="luc nho" onclick="duyet(${c.id}, 'cho_duyet')">Duyệt</button>
+        <button class="do nho" onclick="tuChoi(${c.id}, 'cho_duyet')">Từ chối</button>
         <button class="phu nho" onclick="suaCauHoi(${c.id})">Sửa trước khi duyệt</button>
       </div>
     </div>`).join('');
 }
 
-async function duyet(id) {
+/* trangThaiCu: trang thai ma nguoi bam DANG NHIN THAY. May chu doi
+   chieu lai, neu da khac thi co nguoi vua xu ly xong va thao tac nay bi
+   tu choi - de hai giang vien duyet song song khong ghi de len nhau. */
+/* Nho AI phan xu mot cap cau nghi trung.
+
+   Chi chay khi giang vien chu dong bam, nen ca he thong chi ton mot
+   luot goi cho dung nhung cap con phan van. AI chi dua y kien kem ly
+   do; nguoi bam nut van la nguoi quyet dinh duyet hay loai. */
+async function hoiAiTrung(id) {
+  const o = document.getElementById('aiTrung' + id);
+  if (!o) return;
+  o.textContent = 'Đang hỏi AI…';
   try {
-    const r = await goi('/api/cau-hoi/' + id + '/duyet', { method: 'POST' });
+    const d = await goi(`/api/cau-hoi/${id}/hoi-ai-trung`, { method: 'POST' });
+    const trung = d.ket_luan === 'TRUNG';
+    o.innerHTML = `<div class="${trung ? 'ai-trung' : 'ai-khac'}">
+      <b>${trung ? 'AI cho rằng HAI CÂU TRÙNG Ý NHAU'
+                 : 'AI cho rằng ĐÂY LÀ HAI CÂU KHÁC NHAU'}</b>
+      ${d.ly_do ? `<div>${thoat(d.ly_do)}</div>` : ''}
+      <div class="nho-xam">Đây chỉ là ý kiến tham khảo, quyết định vẫn là của bạn.</div>
+    </div>`;
+  } catch (loi) {
+    o.innerHTML = `<span class="do-chu">${thoat(loi.message)}</span>`;
+  }
+}
+
+async function duyet(id, trangThaiCu) {
+  try {
+    const q = trangThaiCu ? '?trang_thai_cu=' + trangThaiCu : '';
+    const r = await goi('/api/cau-hoi/' + id + '/duyet' + q, { method: 'POST' });
     hienTB('oTbDuyet', 'ok', thoat(r.thong_bao));
     await taiHangCho();
     await taiDanhMuc();
@@ -1271,13 +1332,14 @@ async function duyet(id) {
   } catch (loi) { hienTB('oTbDuyet', 'loi', thoat(loi.message)); }
 }
 
-function tuChoi(id) {
+function tuChoi(id, trangThaiCu) {
   moHopThoai('Từ chối câu hỏi #' + id, `
     <div id="htLoi"></div>
     <label>Lý do từ chối</label>
     <textarea id="htLyDo" placeholder="Người gửi sẽ nhìn thấy lý do này để biết cần sửa gì"></textarea>`,
     async () => {
-      await goi('/api/cau-hoi/' + id + '/tu-choi', {
+      const q = trangThaiCu ? '?trang_thai_cu=' + trangThaiCu : '';
+      await goi('/api/cau-hoi/' + id + '/tu-choi' + q, {
         method: 'POST',
         body: JSON.stringify({ ly_do: document.getElementById('htLyDo').value.trim() }),
       });
@@ -2499,7 +2561,9 @@ async function taiNguoiDung() {
       <td class="giua so-lieu">${n.diem_thuong}</td>
       <td class="giua so-lieu">${n.so_cau_dong_gop}</td>
       <td>${trangThaiTaiKhoan(n)}
-        ${n.ly_do_tu_choi ? `<div class="nho-xam">Từ chối: ${thoat(n.ly_do_tu_choi)}</div>` : ''}</td>
+        ${n.ly_do_tu_choi ? `<div class="nho-xam">Từ chối: ${thoat(n.ly_do_tu_choi)}</div>` : ''}
+        ${n.khoa_dong_gop ? '<div class="nho-xam">Đang khóa quyền đóng góp</div>' : ''}
+        ${n.khoa_bao_cao ? '<div class="nho-xam">Đang khóa quyền báo cáo</div>' : ''}</td>
       <td class="nho-xam">${ngayGio(n.ngay_tao)}</td>
       <td class="phai hang-thao-tac">
         ${n.cho_kich_hoat
@@ -2508,8 +2572,28 @@ async function taiNguoiDung() {
         <button class="phu nho" onclick="hopThoaiDatLaiMatKhau(${n.id},'${thoat(n.ten_dang_nhap)}')"
                 title="Đặt mật khẩu mới cho người này">Mật khẩu</button>
         <button class="phu nho" onclick="doiKhoa(${n.id})">${n.khoa ? 'Mở khóa' : 'Khóa'}</button>
+        ${(n.khoa_dong_gop || n.khoa_bao_cao)
+          ? `<button class="phu nho" onclick="moKhoaDongGop(${n.id})"
+                     title="Cho người này gửi câu hỏi và báo cáo trở lại">Mở đóng góp</button>` : ''}
       </td>
     </tr>`).join('')}</tbody></table></div>`;
+}
+
+/* Mo lai quyen dong gop va bao cao cho mot nguoi hoc.
+
+   Khoa tu dong chi la cai phanh khi mot tai khoan lien tuc gui cau hong
+   hoac bao cao bua. Nguoi that su muon dong gop ma lo tay van phai co
+   duong quay lai, va duong do di qua giang vien chu khong qua bo dem. */
+async function moKhoaDongGop(id) {
+  if (!await hoiXacNhan('Mở lại quyền đóng góp',
+      'Cho người này gửi câu hỏi và báo cáo trở lại? Bộ đếm vi phạm sẽ '
+      + 'được đưa về 0.', 'Mở lại')) return;
+  try {
+    const d = await goi(`/api/nguoi-dung/${id}/mo-khoa-dong-gop`,
+                        { method: 'POST' });
+    baoTin(d.thong_bao, 'ok');
+    await taiNguoiDung();
+  } catch (loi) { baoLoi(loi.message); }
 }
 
 /* ------------------------------------------------------------------
