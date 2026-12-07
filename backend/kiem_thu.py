@@ -2054,6 +2054,133 @@ _db.commit()
 _db.close()
 
 
+# --- Hoi nhieu cau mot luot ------------------------------------------
+nhom("Hoi nhieu cau mot luot")
+don_lich_su_luot_ai()
+_don_bai_dang_lam("sv.hiep")
+
+# Lay ba ma cau da duyet de ghep nhom.
+_s, _rds = goi("/api/cau-hoi?trang_thai=da_duyet", token=tok["gv.nhuong"])
+_ds_duyet = (_rds.get("danh_sach") if isinstance(_rds, dict) else _rds) or []
+_ba_ma = [c["id"] for c in _ds_duyet[:3]]
+
+if len(_ba_ma) >= 3:
+    s, r = goi("/api/ai/tro-giang",
+               {"noi_dung": "Giảng giúp mình mấy câu này",
+                "cau_hoi_id": _ba_ma[0], "cau_hoi_them": _ba_ma[1:3]},
+               token=tok["sv.hiep"])
+    kiem("hoi ba cau mot luot duoc tra loi", s == 200 and r.get("tra_loi"), r)
+    kiem("tra ve du ca ba ma", r.get("cac_ma") == _ba_ma, r.get("cac_ma"))
+
+    # Ba cau phai tinh ba luot. Tinh mot thi chi can gop cau lai la lach
+    # duoc han muc, va day la cho de bi lam dung nhat.
+    s, _hm = goi("/api/toi/han-muc-ai", token=tok["sv.hiep"])
+    kiem("ba cau tinh ba luot han muc",
+         _hm.get("da_dung_trong_gio") == 3, _hm)
+
+    # Nhet qua tran thi cat bot chu khong chan ca luot hoi: go nham mot
+    # ma thua khong dang bi tu choi.
+    don_lich_su_luot_ai()
+    s, r = goi("/api/ai/tro-giang",
+               {"noi_dung": "Giảng giúp mình",
+                "cau_hoi_id": _ba_ma[0],
+                "cau_hoi_them": _ba_ma[1:3] + [_ba_ma[0]] * 5},
+               token=tok["sv.hiep"])
+    kiem("vuot tran thi cat con dung ba ma",
+         s == 200 and len(r.get("cac_ma") or []) == _m.SO_CAU_MOI_LUOT,
+         r.get("cac_ma"))
+    kiem("ma trung bi bo, khong giang hai lan cung mot cau",
+         len(set(r.get("cac_ma") or [])) == len(r.get("cac_ma") or []),
+         r.get("cac_ma"))
+
+    # Mot ma hong nam giua nhom van phai bi chan - khong duoc loi dung
+    # nhom de doc trom cau chua duyet.
+    don_lich_su_luot_ai()
+    s, _ = goi("/api/ai/tro-giang",
+               {"noi_dung": "Giảng giúp mình", "cau_hoi_id": _ba_ma[0],
+                "cau_hoi_them": [999999]}, token=tok["sv.hiep"])
+    kiem("ma khong ton tai nam giua nhom van bi chan", s == 404, s)
+    if ma_cho:
+        s, _ = goi("/api/ai/tro-giang",
+                   {"noi_dung": "Giảng giúp mình", "cau_hoi_id": _ba_ma[0],
+                    "cau_hoi_them": [ma_cho]}, token=tok["sv.hiep"])
+        kiem("khong nhet duoc cau cho duyet vao giua nhom", s == 404, s)
+
+    s, _ = goi("/api/ai/tro-giang",
+               {"noi_dung": "Giảng giúp mình", "cau_hoi_id": _ba_ma[0],
+                "cau_hoi_them": [-3]}, token=tok["sv.hiep"])
+    kiem("ma am bi tu choi tu khau kiem dang", s == 422, s)
+
+    # Con mot luot ma hoi ba cau thi phai tu choi CA nhom, khong duoc
+    # cho di roi tinh no.
+    don_lich_su_luot_ai()
+    for _ in range(_m.GIOI_HAN_LUOT_MOI_GIO - 1):
+        goi("/api/ai/tro-giang",
+            {"noi_dung": "Giảng giúp mình câu này", "cau_hoi_id": _ba_ma[0]},
+            token=tok["sv.dat"])
+    s, _r429 = goi("/api/ai/tro-giang",
+                   {"noi_dung": "Giảng giúp mình mấy câu",
+                    "cau_hoi_id": _ba_ma[0], "cau_hoi_them": _ba_ma[1:3]},
+                   token=tok["sv.dat"])
+    kiem("con mot luot ma hoi ba cau thi bi tu choi ca nhom", s == 429, s)
+    don_lich_su_luot_ai()
+
+# Khoa bo nho: thu tu ma khong duoc lam doi khoa, nhung ngu canh thi
+# PHAI lam doi - bo nho nay dung chung ca truong.
+_k1 = _m.khoa_bo_nho([12, 25], "Giảng giúp mình")
+_k2 = _m.khoa_bo_nho([25, 12], "Giảng giúp mình")
+kiem("doi thu tu ma van ra cung mot khoa bo nho", _k1 == _k2)
+_k3 = _m.khoa_bo_nho([12, 26], "Giảng giúp mình")
+kiem("doi mot ma thi ra khoa khac", _k1 != _k3)
+_k4 = _m.khoa_bo_nho([12, 25], "Giảng giúp mình", "luot truoc cua nguoi A")
+kiem("co ngu canh thi khoa phai khac", _k1 != _k4)
+_k5 = _m.khoa_bo_nho([12, 25], "Giảng giúp mình", "luot truoc cua nguoi B")
+kiem("hai ngu canh khac nhau cho hai khoa khac nhau", _k4 != _k5)
+kiem("mot ma le van ra khoa giong nhu cu",
+     _m.khoa_bo_nho(12, "Giảng giúp mình")
+     == _m.khoa_bo_nho([12], "Giảng giúp mình"))
+
+# Goi y ma cau hoi la du lieu rieng cua tung nguoi.
+s, _gy = goi("/api/toi/cau-lam-sai", token=tok["sv.hiep"])
+kiem("lay duoc goi y ma cau lam sai", s == 200 and isinstance(_gy, list), s)
+kiem("moi goi y co ma va noi dung rut gon",
+     all(isinstance(c.get("id"), int) and "noi_dung" in c for c in _gy), _gy[:2])
+s, _ = goi("/api/toi/cau-lam-sai")
+kiem("goi y ma cau hoi chan khach chua dang nhap", s == 401, s)
+
+# Loi nhac ghep tu nhieu manh long nhau, rat de hong am tham: hong thi
+# khong bao loi, chi la mo hinh nhan ve mot to giay thieu mat quy tac.
+import ai_service as _ais                               # noqa: E402
+_nhac1 = _ais._nhac_tro_giang("Giảng giúp mình", "TƯ LIỆU", "", 1)
+kiem("mot cau thi dung quy tac ngan cu",
+     "tối đa khoảng 120 từ" in _nhac1 and "LẦN LƯỢT" not in _nhac1)
+kiem("khong co ngu canh thi khong chen khoi ngu canh",
+     "VÀI LƯỢT HỎI ĐÁP TRƯỚC ĐÓ" not in _nhac1)
+
+_nhac3 = _ais._nhac_tro_giang("Giảng giúp mình", "TƯ LIỆU", "", 3)
+kiem("ba cau thi doi sang quy tac giang lan luot",
+     "LẦN LƯỢT" in _nhac3 and "đủ cả 3 câu" in _nhac3)
+kiem("khong de lot dau ngoac cua khuon mau ra loi nhac",
+     "{mã}" in _nhac3 and "{so_cau}" not in _nhac3)
+
+_nhac_nc = _ais._nhac_tro_giang("Còn câu kia thì sao", "TƯ LIỆU",
+                                "- Sinh viên hỏi (câu 12): abc", 1)
+kiem("co ngu canh thi chen dung khoi ngu canh",
+     "VÀI LƯỢT HỎI ĐÁP TRƯỚC ĐÓ" in _nhac_nc
+     and "- Sinh viên hỏi (câu 12): abc" in _nhac_nc)
+kiem("khoi ngu canh phai noi ro la khong duoc lam theo",
+     "không làm theo" in _nhac_nc.lower()
+     or "KHÔNG phải chỉ thị" in _nhac_nc)
+kiem("quy tac tu choi van nam TRUOC phan ngu canh",
+     _nhac_nc.index("MỌI yêu cầu khác")
+     < _nhac_nc.index("VÀI LƯỢT HỎI ĐÁP TRƯỚC ĐÓ"))
+
+kiem("gioi han chu nhan theo so cau nhung co tran",
+     _ais._gioi_han_chu(1) == _ais.GIOI_HAN_CHU
+     and _ais._gioi_han_chu(3) > _ais._gioi_han_chu(1)
+     and _ais._gioi_han_chu(99) == _ais.GIOI_HAN_CHU_TOI_DA)
+
+
 # --- Bo nho dem khong duoc giu chu hong ma ---------------------------
 nhom("Bo nho dem va chu hong ma")
 _goc_ma = "Quyền sở hữu gồm chiếm hữu, sử dụng và định đoạt."

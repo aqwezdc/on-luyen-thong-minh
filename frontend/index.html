@@ -1126,9 +1126,14 @@
          trong he thong, khong phai mot khung chat chung. -->
     <div class="tg-ma">
       <label for="tgMaCau">Mã câu hỏi <span class="bat-buoc">*</span></label>
-      <input type="number" id="tgMaCau" min="1" aria-required="true" placeholder="vd: 12"
-             title="Trợ giảng chỉ giảng lại câu hỏi có trong hệ thống">
-      <span class="nho-xam">bắt buộc</span>
+      <!-- type=text chu khong phai number: o nay nhan duoc nhieu ma ngan
+           bang dau phay. Danh sach goi y la cac cau nguoi hoc vua lam
+           sai, do vao luc mo khung tro giang. -->
+      <input type="text" id="tgMaCau" inputmode="numeric" list="tgGoiYMa"
+             aria-required="true" placeholder="vd: 12 hoặc 12, 25, 26"
+             title="Hỏi nhiều câu thì ngăn bằng dấu phẩy, tối đa 3 câu — mỗi câu tính một lượt">
+      <datalist id="tgGoiYMa"></datalist>
+      <span class="nho-xam">tối đa 3 câu</span>
     </div>
     <div class="tg-dong">
       <textarea id="tgNoiDung" rows="2" maxlength="1000" required

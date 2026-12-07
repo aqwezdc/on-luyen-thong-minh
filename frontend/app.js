@@ -2974,6 +2974,11 @@ const LOI_CHAO_TG =
 // chi lam mat nhung gi vua hoi xong.
 let tgDaTaiLichSu = false;
 
+/* Toi da bao nhieu cau mot luot hoi. Phai khop voi SO_CAU_MOI_LUOT ben
+   may chu; o day chi de bao som cho nguoi dung, con cho chan that nam
+   o may chu. */
+const SO_CAU_MOI_LUOT = 3;
+
 function moTroGiang() {
   document.getElementById('nutTroGiang').hidden = true;
   const k = document.getElementById('khungTroGiang');
@@ -2981,8 +2986,34 @@ function moTroGiang() {
   if (!tgDaTaiLichSu) {
     tgDaTaiLichSu = true;
     taiLichSuTroGiang();
+    taiGoiYMaCau();
   }
   document.getElementById('tgNoiDung').focus();
+}
+
+/* Do cac cau vua lam sai vao o goi y cua o ma cau hoi.
+
+   Khong ai nho duoc ma cau hoi sau khi dong trang ket qua, nen neu phai
+   nho so thi tinh nang hoi tro giang chi dung duoc khi dang mo san bai
+   lam o tab khac. Hong thi thoi, chi mat phan goi y chu o nhap van go
+   tay duoc binh thuong. */
+async function taiGoiYMaCau() {
+  const o = document.getElementById('tgGoiYMa');
+  if (!o) return;
+  let ds = [];
+  try {
+    ds = await goi('/api/toi/cau-lam-sai');
+  } catch (e) {
+    return;
+  }
+  if (!Array.isArray(ds) || !ds.length) return;
+  o.innerHTML = '';
+  for (const c of ds) {
+    const t = document.createElement('option');
+    t.value = c.id;
+    t.label = `Câu ${c.id} — ${c.noi_dung}`;
+    o.appendChild(t);
+  }
 }
 
 /* Dung lai khung chat tu nhat ky tren may chu, de tai lai trang hay doi
@@ -3095,14 +3126,30 @@ async function guiTroGiang(e) {
   // Ma cau hoi bat buoc. Tro giang chi giang lai cac cau on tap trong
   // he thong - khong co ma thi khong co gi de giang, va cung de tranh
   // bien no thanh mot khung chat chung.
-  const ma = oMa.value ? parseInt(oMa.value, 10) : null;
-  if (!ma || ma < 1) {
+  // Nhan nhieu ma: "12, 25 26" hay "12;25" deu duoc. Nguoi go vao o
+  // nay dang vua mo bai lam ra doi chieu, khong nen bat ho go dung mot
+  // kieu dau phan cach.
+  const cacMa = [];
+  for (const phan of String(oMa.value).split(/[^0-9]+/)) {
+    const n = parseInt(phan, 10);
+    if (n > 0 && !cacMa.includes(n)) cacMa.push(n);
+  }
+  if (!cacMa.length) {
     oMa.focus();
     themLoiNhan('loi', 'Hãy nhập mã câu hỏi bạn muốn hỏi. Mã nằm ngay cạnh '
-      + 'mỗi câu trong Ngân hàng câu hỏi và trong bài làm đã nộp.');
+      + 'mỗi câu trong Ngân hàng câu hỏi và trong bài làm đã nộp. '
+      + `Hỏi nhiều câu thì ngăn bằng dấu phẩy, tối đa ${SO_CAU_MOI_LUOT} câu.`);
     return;
   }
-  themLoiNhan('toi', `[Câu ${ma}] ${noiDung}`);
+  if (cacMa.length > SO_CAU_MOI_LUOT) {
+    oMa.focus();
+    themLoiNhan('loi', `Mỗi lượt hỏi tối đa ${SO_CAU_MOI_LUOT} câu, bạn đang `
+      + `nhập ${cacMa.length} mã. Mỗi câu tính một lượt hạn mức, và gộp nhiều `
+      + 'quá thì câu trả lời dài đến mức bị cắt ngang.');
+    return;
+  }
+
+  themLoiNhan('toi', `[Câu ${cacMa.join(', ')}] ${noiDung}`);
   oNoiDung.value = '';
 
   tgDangGui = true;
@@ -3111,7 +3158,7 @@ async function guiTroGiang(e) {
   const bong = themLoiNhan('may', '…');
 
   try {
-    await nhanTungManh(noiDung, ma, bong);
+    await nhanTungManh(noiDung, cacMa, bong);
   } catch (loi) {
     bong.remove();
     themLoiNhan('loi', loi.message);
@@ -3132,14 +3179,18 @@ const CHU_THICH_CHE_DO = {
 /* Doc dong su kien tu may chu va do chu vao bong chat ngay khi nhan duoc.
    Khong dung EventSource vi no chi gui duoc GET, ma minh can gui kem the
    dang nhap o phan dau va noi dung cau hoi o phan than. */
-async function nhanTungManh(noiDung, ma, bong) {
+async function nhanTungManh(noiDung, cacMa, bong) {
   const r = await fetch(API + '/api/ai/tro-giang-dong', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer ' + token,
     },
-    body: JSON.stringify({ noi_dung: noiDung, cau_hoi_id: ma }),
+    body: JSON.stringify({
+      noi_dung: noiDung,
+      cau_hoi_id: cacMa[0],
+      cau_hoi_them: cacMa.slice(1),
+    }),
   });
 
   if (!r.ok) {

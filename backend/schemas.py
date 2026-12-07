@@ -298,6 +298,24 @@ class HoiTroGiangIn(BaseModel):
     noi_dung: str = Field(min_length=3, max_length=1000)
     cau_hoi_id: int = Field(gt=0)
 
+    # Hoi nhieu cau mot luot. cau_hoi_id van la cau THU NHAT va van bat
+    # buoc - giu vay thi moi duong cu (nhat ky, bo nho dem, cac ban kiem
+    # thu) khong phai viet lai, va khong co duong nao goi duoc tro giang
+    # ma khong kem it nhat mot ma cau hoi.
+    #
+    # Chan so luong o ngay day, truoc khi cham toi co so du lieu: khong
+    # chan thi ai do gui mot nghin ma la may chu ngoi doc mot nghin cau
+    # hoi roi ghep thanh mot loi nhac khong lo. Tran that nam o may chu
+    # (SO_CAU_MOI_LUOT), day chi la lop chan som cho re.
+    cau_hoi_them: List[int] = Field(default_factory=list, max_length=8)
+
+    @field_validator("cau_hoi_them")
+    @classmethod
+    def kiem_ma_them(cls, v):
+        if any(m <= 0 for m in v):
+            raise ValueError("Mã câu hỏi phải là số dương")
+        return v
+
 
 class SinhCauHoiIn(BaseModel):
     chuong_id: int

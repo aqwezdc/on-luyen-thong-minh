@@ -1571,7 +1571,8 @@ def khoa_ai_cua(nd: NguoiDung) -> str:
     return giai_ma_khoa(nd.khoa_ai_ma_hoa or "") or ""
 
 
-def kiem_han_muc(db: Session, nd: NguoiDung, khoa_rieng: str):
+def kiem_han_muc(db: Session, nd: NguoiDung, khoa_rieng: str,
+                 so_luot: int = 1):
     """Chan bot nguoi dung khoa chung khi ho goi qua day trong mot gio.
 
     Khong dem va khong chan nguoi dung khoa rieng: ho tra bang han muc
@@ -1583,7 +1584,7 @@ def kiem_han_muc(db: Session, nd: NguoiDung, khoa_rieng: str):
     # Tang 2 truoc: tran chung cua ca he thong trong mot ngay.
     moc_ngay = datetime.utcnow() - timedelta(days=1)
     chung = db.query(LuotDungAI).filter(LuotDungAI.ngay_gio >= moc_ngay).count()
-    if chung >= GIOI_HAN_CHUNG_MOI_NGAY:
+    if chung + so_luot > GIOI_HAN_CHUNG_MOI_NGAY:
         raise HTTPException(
             429,
             "Khóa AI chung của hệ thống đã dùng hết lượt trong hôm nay. "
@@ -1595,7 +1596,18 @@ def kiem_han_muc(db: Session, nd: NguoiDung, khoa_rieng: str):
     da_dung = (db.query(LuotDungAI)
                .filter(LuotDungAI.nguoi_dung_id == nd.id,
                        LuotDungAI.ngay_gio >= moc_gio).count())
-    if da_dung >= GIOI_HAN_LUOT_MOI_GIO:
+    # so_luot > 1 khi hoi nhieu cau mot luot. Phai con du cho CA nhom
+    # chu khong phai con mot cho la cho di: neu khong, ai cung gop ba
+    # cau vao luot cuoi cung de lay gap ba phan con lai.
+    if da_dung + so_luot > GIOI_HAN_LUOT_MOI_GIO:
+        con = max(0, GIOI_HAN_LUOT_MOI_GIO - da_dung)
+        if so_luot > 1 and con:
+            raise HTTPException(
+                429,
+                f"Bạn đang hỏi {so_luot} câu một lúc, mỗi câu tính một lượt, "
+                f"mà trong giờ này bạn chỉ còn {con} lượt. Hãy hỏi ít câu hơn, "
+                "đợi sang giờ sau, hoặc vào Thông tin cá nhân để thêm khóa "
+                "Gemini của riêng bạn.")
         raise HTTPException(
             429,
             f"Bạn đã dùng hết {GIOI_HAN_LUOT_MOI_GIO} lượt hỏi AI miễn phí "
@@ -1604,10 +1616,18 @@ def kiem_han_muc(db: Session, nd: NguoiDung, khoa_rieng: str):
             "một phút và sau đó bạn không còn bị giới hạn nữa.")
 
 
-def ghi_luot_dung(db: Session, nd: NguoiDung, khoa_rieng: str):
+def ghi_luot_dung(db: Session, nd: NguoiDung, khoa_rieng: str,
+                  so_luot: int = 1):
+    """Ghi so luot da tieu. Hoi ba cau mot luot thi tinh ba luot.
+
+    Vi sao khong tinh mot: cai ton kem la so cau phai giang, khong phai
+    so lan bam nut. Tinh mot thi chi can gop cau lai la lach duoc han
+    muc, va han muc chung cua ca truong can di ma khong ai hieu vi sao.
+    """
     if khoa_rieng:
         return
-    db.add(LuotDungAI(nguoi_dung_id=nd.id))
+    for _ in range(max(1, so_luot)):
+        db.add(LuotDungAI(nguoi_dung_id=nd.id))
     db.commit()
 
 
@@ -1674,15 +1694,31 @@ def han_muc_ai(nd: NguoiDung = Depends(nguoi_dung_hien_tai),
     }
 
 
-def khoa_bo_nho(cau_hoi_id, noi_dung: str) -> str:
+def khoa_bo_nho(cau_hoi_id, noi_dung: str, ngu_canh: str = "") -> str:
     """Khoa tra cuu bo nho cau tra loi.
 
     Chuan hoa truoc khi bam: bo khoang trang thua va khong phan biet hoa
     thuong, de "Giai thich giup minh" va "giai thich giup minh " duoc coi
     la mot. Khong co gang chuan hoa sau hon the, vi doan sai hai cau khac
     nhau la mot thi nguoi hoc nhan ve cau tra loi lac de.
+
+    cau_hoi_id nhan mot ma hoac mot danh sach ma. Danh sach duoc sap xep
+    truoc khi bam, de "12, 25" va "25, 12" ra cung mot khoa - cung mot
+    cau hoi thi khong co ly do goi mo hinh hai lan.
+
+    ngu_canh PHAI nam trong khoa. Bo nho nay dung CHUNG cho ca truong:
+    neu cau tra loi duoc soan dua tren vai luot hoi truoc cua mot nguoi
+    ma khoa lai khong ghi dieu do, thi nguoi thu hai hoi dung cau ay se
+    nhan ve cau tra loi soan cho hoan canh cua nguoi thu nhat - vua sai
+    vua la ro ri chuyen hoc cua nguoi khac.
     """
-    goc = f"{cau_hoi_id or 0}|{' '.join(noi_dung.lower().split())}"
+    if isinstance(cau_hoi_id, (list, tuple, set)):
+        phan_ma = ",".join(str(m) for m in sorted(cau_hoi_id)) or "0"
+    else:
+        phan_ma = str(cau_hoi_id or 0)
+    goc = f"{phan_ma}|{' '.join(noi_dung.lower().split())}"
+    if ngu_canh:
+        goc += "|" + hashlib.sha256(ngu_canh.encode()).hexdigest()
     return hashlib.sha256(goc.encode()).hexdigest()
 
 
@@ -1938,6 +1974,76 @@ def tu_lieu_cho_tro_giang(db: Session, nd: NguoiDung, cau_hoi_id):
     return tu_lieu, (ch.giai_thich or "")
 
 
+# Hoi nhieu cau mot luot. Tran nay la tran THAT, dat o may chu: lop
+# chan trong schema chi de chan som cho re, con day moi la cho quyet
+# dinh. Ba cau la vua: cau tra loi con doc duoc, va con kip trong han
+# chot truoc khi nguoi hoc bo di.
+SO_CAU_MOI_LUOT = 3
+
+# Vai luot gan nhat duoc dua vao loi nhac de hieu nguoi hoc dang noi
+# tiep y gi. Lay it thoi: moi luot them vao la loi nhac dai them, cham
+# them, va cang nhieu chu la cang de lam mo hinh lac khoi cau dang hoi.
+SO_LUOT_NGU_CANH = 3
+DAI_MOT_LUOT_NGU_CANH = 600
+
+
+def ma_cau_hoi_cua(du_lieu) -> list:
+    """Gop cau_hoi_id va cau_hoi_them thanh mot danh sach sach se.
+
+    Bo trung va giu nguyen thu tu nguoi hoc go vao - ho go "12, 25, 26"
+    thi cau tra loi cung nen giang theo dung thu tu do. Cat bot phan
+    vuot tran thay vi bao loi: nguoi go nham mot ma thua khong dang bi
+    chan ca luot hoi.
+    """
+    ds = [du_lieu.cau_hoi_id]
+    for m in (du_lieu.cau_hoi_them or []):
+        if m not in ds:
+            ds.append(m)
+    return ds[:SO_CAU_MOI_LUOT]
+
+
+def tu_lieu_nhieu_cau(db: Session, nd: NguoiDung, ds_ma: list):
+    """Gom tu lieu cho ca nhom cau hoi. Tra ve (tu_lieu, giai_thich_san).
+
+    Moi ma deu di qua dung bo kiem tra cu cua tu_lieu_cho_tro_giang, nen
+    khong the nhet mot ma chua duyet hay mot cau dang nam trong bai thi
+    chua nop vao giua nhom de doc trom.
+    """
+    cac_phan, cac_giai_thich = [], []
+    for ma in ds_ma:
+        tu_lieu, giai_thich = tu_lieu_cho_tro_giang(db, nd, ma)
+        cac_phan.append(tu_lieu)
+        if giai_thich.strip():
+            cac_giai_thich.append(f"Câu {ma}: {giai_thich.strip()}")
+    return "\n\n---\n\n".join(cac_phan), "\n\n".join(cac_giai_thich)
+
+
+def ngu_canh_gan_day(db: Session, nd: NguoiDung, ds_ma: list) -> str:
+    """Vai luot hoi dap gan nhat cua CHINH nguoi nay ve CHINH cac cau do.
+
+    Gioi han trong dung cac ma dang hoi, khong phai toan bo nhat ky. Hai
+    ly do: lay het thi loi nhac phinh ra va mo hinh de tra loi lac sang
+    cau cu, va cau hoi lan dau se khong bao gio dung duoc bo nho dem
+    chung nua (vi khoa co ngu_canh) - tuc la tu lam hao han muc.
+    """
+    if not ds_ma:
+        return ""
+    cac_dong = (db.query(LichSuTroGiang)
+                .filter(LichSuTroGiang.nguoi_dung_id == nd.id,
+                        LichSuTroGiang.cau_hoi_id.in_(ds_ma))
+                .order_by(LichSuTroGiang.id.desc())
+                .limit(SO_LUOT_NGU_CANH).all())
+    if not cac_dong:
+        return ""
+    phan = []
+    for d in reversed(cac_dong):          # cu truoc, moi sau
+        phan.append(
+            f"- Sinh viên hỏi (câu {d.cau_hoi_id}): "
+            f"{(d.noi_dung_hoi or '')[:DAI_MOT_LUOT_NGU_CANH]}\n"
+            f"  Đã trả lời: {(d.tra_loi or '')[:DAI_MOT_LUOT_NGU_CANH]}")
+    return "\n".join(phan)
+
+
 # ==================================================================
 #                      TRANG CONG KHAI
 #
@@ -2016,14 +2122,17 @@ def tro_giang_dong(du_lieu: schemas.HoiTroGiangIn,
     bai thi duoc kiem tra TRUOC khi bat dau gui, nen mot cau bi tu choi
     van nhan duoc ma loi HTTP dung chu khong phai loi nam giua dong.
     """
-    tu_lieu, giai_thich_san = tu_lieu_cho_tro_giang(db, nd, du_lieu.cau_hoi_id)
-    khoa = khoa_bo_nho(du_lieu.cau_hoi_id, du_lieu.noi_dung)
+    ds_ma = ma_cau_hoi_cua(du_lieu)
+    tu_lieu, giai_thich_san = tu_lieu_nhieu_cau(db, nd, ds_ma)
+    ngu_canh = ngu_canh_gan_day(db, nd, ds_ma)
+    khoa = khoa_bo_nho(ds_ma, du_lieu.noi_dung, ngu_canh)
     khoa_rieng = khoa_ai_cua(nd)
+    so_cau = len(ds_ma)
     # Kiem han muc o day, TRUOC khi bat dau gui dong du lieu. Neu de vao
     # trong ham sinh thi nguoi dung nhan ma 200 roi moi thay loi nam giua
     # dong, rat kho hieu.
     if not doc_bo_nho(db, khoa):
-        kiem_han_muc(db, nd, khoa_rieng)
+        kiem_han_muc(db, nd, khoa_rieng, so_cau)
 
     def goi_su_kien(loai, du):
         return f"data: {json.dumps({'loai': loai, **du}, ensure_ascii=False)}\n\n"
@@ -2048,7 +2157,8 @@ def tro_giang_dong(du_lieu: schemas.HoiTroGiangIn,
 
         if ai_service.che_do_hien_tai(khoa_rieng) != "gemini":
             tra_loi, che_do = ai_service.tra_loi_sinh_vien(
-                du_lieu.noi_dung, tu_lieu, giai_thich_san, khoa_rieng)
+                du_lieu.noi_dung, tu_lieu, giai_thich_san, khoa_rieng,
+                ngu_canh, so_cau)
             yield goi_su_kien("manh", {"chu": tra_loi})
             nho_lai(tra_loi, che_do)
             yield goi_su_kien("xong", {"che_do": che_do})
@@ -2057,7 +2167,7 @@ def tro_giang_dong(du_lieu: schemas.HoiTroGiangIn,
         gom = []
         try:
             for manh in ai_service.tra_loi_sinh_vien_dong(
-                    du_lieu.noi_dung, tu_lieu, khoa_rieng):
+                    du_lieu.noi_dung, tu_lieu, khoa_rieng, ngu_canh, so_cau):
                 gom.append(manh)
                 yield goi_su_kien("manh", {"chu": manh})
         except Exception as loi:
@@ -2069,7 +2179,8 @@ def tro_giang_dong(du_lieu: schemas.HoiTroGiangIn,
             # Chua gui duoc chu nao thi con kip quay ve ban du phong.
             try:
                 tra_loi, che_do = ai_service.tra_loi_sinh_vien(
-                    du_lieu.noi_dung, tu_lieu, giai_thich_san, khoa_rieng)
+                    du_lieu.noi_dung, tu_lieu, giai_thich_san, khoa_rieng,
+                    ngu_canh, so_cau)
                 yield goi_su_kien("manh", {"chu": tra_loi})
                 nho_lai(tra_loi, che_do)
                 yield goi_su_kien("xong", {"che_do": che_do})
@@ -2081,7 +2192,7 @@ def tro_giang_dong(du_lieu: schemas.HoiTroGiangIn,
         tron = "".join(gom).strip()
         ghi_bo_nho(db, khoa, du_lieu.cau_hoi_id, du_lieu.noi_dung,
                    tron, "gemini")
-        ghi_luot_dung(db, nd, khoa_rieng)
+        ghi_luot_dung(db, nd, khoa_rieng, so_cau)
         nho_lai(tron, "gemini")
         yield goi_su_kien("xong", {"che_do": "gemini"})
 
@@ -2100,8 +2211,11 @@ def tro_giang(du_lieu: schemas.HoiTroGiangIn,
     rang buoc - chi giang cau da duyet, chan cau dang nam trong bai thi
     chua nop - deu giong het nhau o ca hai duong.
     """
-    tu_lieu, giai_thich_san = tu_lieu_cho_tro_giang(db, nd, du_lieu.cau_hoi_id)
-    khoa = khoa_bo_nho(du_lieu.cau_hoi_id, du_lieu.noi_dung)
+    ds_ma = ma_cau_hoi_cua(du_lieu)
+    tu_lieu, giai_thich_san = tu_lieu_nhieu_cau(db, nd, ds_ma)
+    ngu_canh = ngu_canh_gan_day(db, nd, ds_ma)
+    khoa = khoa_bo_nho(ds_ma, du_lieu.noi_dung, ngu_canh)
+    so_cau = len(ds_ma)
 
     # Doc bo nho TRUOC khi kiem han muc: cau da co san khong goi API nen
     # khong ton han muc cua ai ca, khong co ly do gi de tinh vao gioi han.
@@ -2110,25 +2224,26 @@ def tro_giang(du_lieu: schemas.HoiTroGiangIn,
         ghi_lich_su_tro_giang(db, nd.id, du_lieu.cau_hoi_id,
                               du_lieu.noi_dung, san, "bo_nho")
         return {"tra_loi": san, "che_do": "bo_nho",
-                "cau_hoi_id": du_lieu.cau_hoi_id}
+                "cau_hoi_id": du_lieu.cau_hoi_id, "cac_ma": ds_ma}
 
     khoa_rieng = khoa_ai_cua(nd)
-    kiem_han_muc(db, nd, khoa_rieng)
+    kiem_han_muc(db, nd, khoa_rieng, so_cau)
 
     try:
         tra_loi, che_do = ai_service.tra_loi_sinh_vien(
-            du_lieu.noi_dung, tu_lieu, giai_thich_san, khoa_rieng)
+            du_lieu.noi_dung, tu_lieu, giai_thich_san, khoa_rieng,
+            ngu_canh, so_cau)
     except ValueError as loi:
         raise HTTPException(400, str(loi))
     except RuntimeError as loi:
         raise HTTPException(502, str(loi))
 
     ghi_bo_nho(db, khoa, du_lieu.cau_hoi_id, du_lieu.noi_dung, tra_loi, che_do)
-    ghi_luot_dung(db, nd, khoa_rieng)
+    ghi_luot_dung(db, nd, khoa_rieng, so_cau)
     ghi_lich_su_tro_giang(db, nd.id, du_lieu.cau_hoi_id,
                           du_lieu.noi_dung, tra_loi, che_do)
     return {"tra_loi": tra_loi, "che_do": che_do,
-            "cau_hoi_id": du_lieu.cau_hoi_id}
+            "cau_hoi_id": du_lieu.cau_hoi_id, "cac_ma": ds_ma}
 
 
 @app.post("/api/ai/doc-anh")
@@ -2752,6 +2867,49 @@ def diem_yeu_cua_toi(nd: NguoiDung = Depends(nguoi_dung_hien_tai),
             "ty_le": round(dung / tong * 100) if tong else 0,
         })
     ket_qua.sort(key=lambda x: x["ty_le"])
+    return ket_qua
+
+
+@app.get("/api/toi/cau-lam-sai")
+def cau_lam_sai_cua_toi(nd: NguoiDung = Depends(nguoi_dung_hien_tai),
+                        db: Session = Depends(get_db)):
+    """Cac cau nguoi nay vua lam sai, de o ma cau hoi goi y san.
+
+    Vi sao can: muon hoi tro giang thi phai nho ma cau hoi, ma khong ai
+    nho noi mot con so sau khi dong trang ket qua. Khong co cho goi y
+    thi tinh nang nay chi dung duoc khi nguoi hoc dang mo san bai lam o
+    tab khac.
+
+    Chi tra ve cau cua CHINH nguoi dang dang nhap, va bo cac cau dang
+    nam trong bai thi chua nop - cung dung mot rang buoc nhu tro giang,
+    neu khong thi day thanh duong vong de biet minh lam sai cau nao
+    ngay giua luc dang thi.
+    """
+    dang_thi = {m for (m,) in db.query(ChiTietBaiLam.cau_hoi_id)
+                .join(BaiLam, BaiLam.id == ChiTietBaiLam.bai_lam_id)
+                .filter(BaiLam.sinh_vien_id == nd.id,
+                        BaiLam.da_nop.is_(False)).all()}
+
+    ds = (db.query(ChiTietBaiLam.cau_hoi_id, CauHoi.noi_dung)
+          .join(BaiLam, BaiLam.id == ChiTietBaiLam.bai_lam_id)
+          .join(CauHoi, CauHoi.id == ChiTietBaiLam.cau_hoi_id)
+          .filter(BaiLam.sinh_vien_id == nd.id,
+                  BaiLam.da_nop.is_(True),
+                  ChiTietBaiLam.dung.is_(False),
+                  CauHoi.trang_thai == "da_duyet")
+          .order_by(ChiTietBaiLam.id.desc())
+          .limit(80).all())
+
+    ket_qua, da_co = [], set()
+    for ma, noi_dung in ds:
+        if ma in da_co or ma in dang_thi:
+            continue
+        da_co.add(ma)
+        gon = " ".join((noi_dung or "").split())
+        ket_qua.append({"id": ma,
+                        "noi_dung": gon[:70] + ("…" if len(gon) > 70 else "")})
+        if len(ket_qua) >= 20:
+            break
     return ket_qua
 
 
