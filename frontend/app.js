@@ -3205,6 +3205,29 @@ function hoiVeCau(ma) {
   o.focus();
 }
 
+/* Enter de gui, Shift+Enter de xuong dong.
+
+   O nhap la textarea chu khong phai input, nen mac dinh Enter chi xuong
+   dong - nguoi dung phai roi tay khoi ban phim di bam nut, moi luot hoi
+   deu vuong mot nhip. Nhung van phai giu duong xuong dong that, vi cau
+   hoi dai ca chuc dong la chuyen binh thuong.
+
+   e.isComposing: go tieng Viet kieu Telex bang Unikey thi dau cau con
+   dang duoc ghep, luc do Enter la de CHOT chu chu khong phai de gui.
+   Khong chan thi cau hoi bi gui di giua chung mot tu. */
+(function gan_phim_tro_giang() {
+  const o = document.getElementById('tgNoiDung');
+  if (!o) return;
+  o.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229)
+      return;
+    e.preventDefault();
+    document.getElementById('tgBieuMau')
+            .dispatchEvent(new Event('submit', { cancelable: true }));
+  });
+})();
+
+
 /* ==================================================================
    KHOA AI RIENG CUA NGUOI DUNG
 

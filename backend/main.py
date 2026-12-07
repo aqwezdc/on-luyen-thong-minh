@@ -1743,10 +1743,29 @@ def don_bo_nho_hong_ma():
             else:
                 db.delete(ban_ghi)      # khong cuu duoc thi hoi lai mo hinh
                 bo_di += 1
-        if sua_duoc or bo_di:
+
+        # Nhat ky rieng cua tung nguoi hoc cung bi hong ma tu cung mot
+        # nguyen nhan, va day moi la cho nguoi ta NHIN THAY lau nhat: bo
+        # nho dung chung con co ngay bi hoi lai, con dong nhat ky thi nam
+        # do mai. Khac bo nho o cho khong duoc phep xoa - do la ghi chep
+        # hoc tap cua ho - nen cuu duoc thi sua, khong cuu duoc thi de
+        # nguyen con hon lam mat.
+        sua_nk = 0
+        for dong in db.query(LichSuTroGiang).all():
+            for cot in ("tra_loi", "noi_dung_hoi"):
+                cu = getattr(dong, cot) or ""
+                if not hong_ma(cu):
+                    continue
+                lanh = sua_hong_ma(cu)
+                if lanh != cu:
+                    setattr(dong, cot, lanh)
+                    sua_nk += 1
+
+        if sua_duoc or bo_di or sua_nk:
             db.commit()
             print(f"[bo nho AI] sua {sua_duoc} cau tra loi bi hong ma, "
-                  f"bo {bo_di} cau khong cuu duoc.")
+                  f"bo {bo_di} cau khong cuu duoc, "
+                  f"sua {sua_nk} dong nhat ky tro giang.")
     finally:
         db.close()
 

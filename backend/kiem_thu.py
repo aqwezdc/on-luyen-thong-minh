@@ -2078,6 +2078,30 @@ _db.query(_TL).filter(_TL.khoa == _khoa_thu).delete(synchronize_session=False)
 _db.commit()
 _db.close()
 
+# Nhat ky rieng cua nguoi hoc cung phai duoc don. Day la cho chu hong ma
+# nam lau nhat: bo nho dung chung con co ngay bi hoi lai, con dong nhat
+# ky thi khong ai sinh lai cho.
+_db = _SL()
+_ai_do = _db.query(_ND).filter(_ND.ten_dang_nhap == "sv.hiep").first()
+_dong_hong = _LS(nguoi_dung_id=_ai_do.id, noi_dung_hoi="Thu hoi " + _hong,
+                 tra_loi=_hong, che_do="gemini")
+_db.add(_dong_hong)
+_db.commit()
+_ma_dong = _dong_hong.id
+_db.close()
+
+_m.don_bo_nho_hong_ma()
+
+_db = _SL()
+_sau = _db.get(_LS, _ma_dong)
+kiem("don chu hong ma trong nhat ky tro giang",
+     _sau.tra_loi == _goc_ma, _sau.tra_loi[:40])
+kiem("don ca cau hoi bi hong ma trong nhat ky",
+     _sau.noi_dung_hoi == "Thu hoi " + _goc_ma, _sau.noi_dung_hoi[:40])
+_db.query(_LS).filter(_LS.id == _ma_dong).delete(synchronize_session=False)
+_db.commit()
+_db.close()
+
 
 # --- Tro giang hien chu dan: chu tieng Viet khong duoc hong ma -------
 # Google tra "Content-Type: text/event-stream" khong kem charset, gap the
