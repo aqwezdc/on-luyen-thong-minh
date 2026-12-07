@@ -1586,6 +1586,128 @@ kiem("tu duyet cau cua chinh minh khong duoc cong diem",
 
 
 
+nhom("Phan biet loi cau hinh voi loi qua tai")
+import ai_service as _ais                               # noqa: E402
+
+
+class _TraLoiGia:
+    def __init__(self, ma, tin):
+        self.status_code = ma
+        self._tin = tin
+        self.text = tin
+
+    def json(self):
+        return {"error": {"message": self._tin}}
+
+
+class _LoiGia(Exception):
+    def __init__(self, ma, tin):
+        self.response = _TraLoiGia(ma, tin)
+
+
+_m400 = _ais._giai_thich_loi(
+    _LoiGia(400, "API key not valid. Please pass a valid API key."))
+kiem("ma 400 kem 'api key' duoc goi la loi cau hinh",
+     "không hợp lệ" in _m400 and "GEMINI_API_KEY" in _m400, _m400[:70])
+_tam400 = _ais._tra_loi_tam("Giai thich mau", _m400)
+kiem("khong bao 'dang ban' khi that ra la sai khoa",
+     "đang bận" not in _tam400, _tam400[:70])
+kiem("khong bao nguoi hoc doi vai phut mot thu khong bao gio toi",
+     "sau ít phút" not in _tam400)
+
+_m503 = _ais._giai_thich_loi(_LoiGia(503, "The model is overloaded"))
+_tam503 = _ais._tra_loi_tam("Giai thich mau", _m503)
+kiem("qua tai that thi van bao dang ban va hoi lai sau",
+     "đang bận" in _tam503 and "sau ít phút" in _tam503, _tam503[:70])
+kiem("ban du phong luon kem phan giai thich da duyet",
+     "Giai thich mau" in _tam400 and "Giai thich mau" in _tam503)
+
+
+nhom("Xoa han tai khoan")
+_tkx = "xoa" + hau_to[:6]
+goi("/api/dang-ky", {"ten_dang_nhap": _tkx, "mat_khau": "Matkhau2026",
+                     "nhap_lai_mat_khau": "Matkhau2026",
+                     "vai_tro": "sinh_vien"})
+s, r = goi("/api/dang-nhap", {"ten_dang_nhap": _tkx,
+                              "mat_khau": "Matkhau2026"})
+tok[_tkx] = r.get("token")
+from database import SessionLocal as _SLx                  # noqa: E402
+from models import NguoiDung as _NDx, NhatKyDiem as _NKx   # noqa: E402
+_dbx = _SLx()
+_nx = _dbx.query(_NDx).filter(_NDx.ten_dang_nhap == _tkx).first()
+_ma_x = _nx.id
+_nx.diem_thuong = 55                      # de no noi len bang xep hang
+_dbx.add(_NKx(nguoi_dung_id=_ma_x, so_diem=55, ly_do="Thu nghiem"))
+_dbx.commit(); _dbx.close()
+
+s, bxh = goi("/api/bang-xep-hang", token=tok["gv.nhuong"])
+kiem("tai khoan nhap co mat tren bang xep hang",
+     any(b.get("id") == _ma_x for b in bxh), len(bxh))
+
+s, _ = goi(f"/api/nguoi-dung/{_ma_x}", token=tok["gv.nhuong"],
+           method="DELETE")
+kiem("giang vien khong xoa duoc tai khoan", s == 403, s)
+s, r = goi(f"/api/nguoi-dung/{_ma_x}", token=tok["admin"], method="DELETE")
+kiem("xoa tai khoan thi doi xac nhan truoc",
+     s == 409 and str(r.get("detail", "")).startswith("CAN_XAC_NHAN|"), r)
+kiem("canh bao noi ro se bien khoi bang xep hang",
+     "xếp hạng" in str(r.get("detail", "")), r)
+s, r = goi(f"/api/nguoi-dung/{_ma_x}?xac_nhan=true", token=tok["admin"],
+           method="DELETE")
+kiem("co xac nhan thi xoa duoc", s == 200, r)
+
+s, bxh2 = goi("/api/bang-xep-hang", token=tok["gv.nhuong"])
+kiem("xoa xong thi bien khoi bang xep hang",
+     not any(b.get("id") == _ma_x for b in bxh2))
+_dbx = _SLx()
+kiem("khong con dong nhat ky diem nao cua ho",
+     _dbx.query(_NKx).filter(_NKx.nguoi_dung_id == _ma_x).count() == 0)
+kiem("khong dang nhap lai duoc bang tai khoan da xoa",
+     goi("/api/dang-nhap", {"ten_dang_nhap": _tkx,
+                            "mat_khau": "Matkhau2026"})[0] == 401)
+_dbx.close()
+
+# Hai cua chan: khong tu xoa minh, khong xoa admin cuoi cung
+_dbx = _SLx()
+_ad = _dbx.query(_NDx).filter(_NDx.ten_dang_nhap == "admin").first()
+_ma_ad = _ad.id
+_so_ad = _dbx.query(_NDx).filter(_NDx.vai_tro == "admin").count()
+_dbx.close()
+s, r = goi(f"/api/nguoi-dung/{_ma_ad}?xac_nhan=true", token=tok["admin"],
+           method="DELETE")
+kiem("khong tu xoa tai khoan dang dang nhap", s == 400, r)
+kiem("loi noi ro vi sao", "đang đăng nhập" in str(r.get("detail", "")), r)
+if _so_ad == 1:
+    kiem("chi co mot admin nen cua chan thu hai chua kiem duoc", True)
+
+# Hoc lieu da duyet van con, chi mat ten nguoi dong gop
+_don_hang_cho("sv.hoang")
+s, r = goi("/api/cau-hoi", cau(noi_dung="Cau giu lai sau khi xoa tk "
+                               + hau_to), token=tok["sv.hoang"])
+_ma_giu = r.get("id")
+goi(f"/api/cau-hoi/{_ma_giu}/duyet", {}, token=tok["gv.nhuong"])
+_tk2 = "xoab" + hau_to[:5]
+goi("/api/dang-ky", {"ten_dang_nhap": _tk2, "mat_khau": "Matkhau2026",
+                     "nhap_lai_mat_khau": "Matkhau2026",
+                     "vai_tro": "sinh_vien"})
+_dbx = _SLx()
+from models import CauHoi as _CHx                          # noqa: E402
+_n2 = _dbx.query(_NDx).filter(_NDx.ten_dang_nhap == _tk2).first()
+_ma2 = _n2.id
+_dbx.query(_CHx).filter(_CHx.id == _ma_giu).update(
+    {"nguoi_dong_gop_id": _ma2}, synchronize_session=False)
+_dbx.commit(); _dbx.close()
+s, r = goi(f"/api/nguoi-dung/{_ma2}?xac_nhan=true", token=tok["admin"],
+           method="DELETE")
+kiem("xoa duoc tai khoan co cau da duyet", s == 200, r)
+_dbx = _SLx()
+_cg = _dbx.query(_CHx).filter(_CHx.id == _ma_giu).first()
+kiem("cau da duyet van con trong ngan hang", _cg is not None)
+kiem("nhung khong con ten nguoi dong gop",
+     _cg is not None and _cg.nguoi_dong_gop_id is None)
+_dbx.close()
+
+
 nhom("Loc cau hoi trung lap")
 import trung_lap as _tl                                # noqa: E402
 kiem("chuan hoa bo hoa thuong, dau cau va khoang trang thua",

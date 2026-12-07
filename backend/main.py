@@ -1354,6 +1354,111 @@ def bao_cao_cau_hoi(cau_hoi_id: int, du_lieu: schemas.BaoCaoIn,
     }
 
 
+@app.delete("/api/nguoi-dung/{nguoi_dung_id}")
+def xoa_nguoi_dung(nguoi_dung_id: int, xac_nhan: bool = False,
+                   nd: NguoiDung = Depends(yeu_cau_admin),
+                   db: Session = Depends(get_db)):
+    """Xoa han mot tai khoan cung moi dau vet ca nhan cua no.
+
+    Khoa tai khoan chi chan dang nhap, nguoi do van con tren bang xep
+    hang va trong moi thong ke - khong du de don cac tai khoan thu
+    nghiem. Cho nen can them duong xoa han nay.
+
+    Hai thu KHONG bi xoa theo, co chu dich:
+
+      - Cau hoi DA DUYET ma nguoi do dong gop: day la hoc lieu that, co
+        the da co sinh vien khac lam roi. He thong giu lai cau hoi va
+        chi xoa ten nguoi dong gop. Muon bo han thi xoa tung cau rieng.
+      - De thi ho da tao: giu lai de, chi xoa ten nguoi tao, vi xoa de
+        la xoa luon bai lam cua nhung nguoi khac.
+
+    Nhung cau ho gui ma CHUA duoc duyet hoac DA bi tu choi thi xoa het:
+    do la ban nhap cua rieng ho, giu lai chi lam ban hang cho.
+    """
+    n = lay_hoac_bao_loi(db, NguoiDung, nguoi_dung_id, "người dùng")
+
+    # Hai cua chan, de khong tu khoa minh ra ngoai he thong.
+    if n.id == nd.id:
+        raise HTTPException(
+            400, "Không xóa được tài khoản bạn đang đăng nhập. Hãy nhờ "
+                 "một quản trị viên khác xóa giúp.")
+    if n.vai_tro == "admin":
+        con_lai = (db.query(func.count(NguoiDung.id))
+                   .filter(NguoiDung.vai_tro == "admin",
+                           NguoiDung.id != n.id).scalar() or 0)
+        if con_lai == 0:
+            raise HTTPException(
+                400, "Đây là tài khoản quản trị duy nhất còn lại. Xóa nó "
+                     "thì không ai vào được trang quản trị nữa.")
+
+    ma_bai = [x[0] for x in db.query(BaiLam.id)
+              .filter(BaiLam.sinh_vien_id == n.id).all()]
+    ma_nhap = [x[0] for x in db.query(CauHoi.id)
+               .filter(CauHoi.nguoi_dong_gop_id == n.id,
+                       CauHoi.trang_thai != "da_duyet").all()]
+    so_duyet = (db.query(func.count(CauHoi.id))
+                .filter(CauHoi.nguoi_dong_gop_id == n.id,
+                        CauHoi.trang_thai == "da_duyet").scalar() or 0)
+    so_de = (db.query(func.count(DeThi.id))
+             .filter(DeThi.nguoi_tao_id == n.id).scalar() or 0)
+
+    phan = []
+    if ma_bai:
+        phan.append(f"{len(ma_bai)} lượt làm bài cùng toàn bộ điểm")
+    if ma_nhap:
+        phan.append(f"{len(ma_nhap)} câu hỏi chưa được duyệt")
+    phan.append("mọi báo cáo, lịch sử trò chuyện và nhật ký điểm")
+    thiet_hai = (f"Xóa hẳn tài khoản {n.ten_dang_nhap} sẽ xóa luôn "
+                 + ", ".join(phan) + ". Tài khoản cũng biến mất khỏi bảng "
+                 "xếp hạng và mọi thống kê.")
+    if so_duyet or so_de:
+        giu = []
+        if so_duyet:
+            giu.append(f"{so_duyet} câu hỏi đã duyệt")
+        if so_de:
+            giu.append(f"{so_de} đề thi")
+        thiet_hai += (" Riêng " + " và ".join(giu) + " vẫn được giữ lại "
+                      "trong hệ thống, chỉ xóa tên người tạo.")
+    thiet_hai += " Thao tác không hoàn tác được."
+    can_xac_nhan(xac_nhan, thiet_hai)
+
+    # 1. Du lieu ca nhan: xoa sach
+    if ma_bai:
+        db.query(ChiTietBaiLam).filter(
+            ChiTietBaiLam.bai_lam_id.in_(ma_bai)).delete(
+            synchronize_session=False)
+        db.query(BaiLam).filter(BaiLam.id.in_(ma_bai)).delete(
+            synchronize_session=False)
+    for bang, cot in ((BaoCaoCauHoi, BaoCaoCauHoi.nguoi_bao_cao_id),
+                      (NhatKyDiem, NhatKyDiem.nguoi_dung_id),
+                      (LichSuTroGiang, LichSuTroGiang.nguoi_dung_id),
+                      (LuotDungAI, LuotDungAI.nguoi_dung_id),
+                      (PhienDangNhap, PhienDangNhap.nguoi_dung_id),
+                      (LanDangNhap, LanDangNhap.nguoi_dung_id)):
+        db.query(bang).filter(cot == n.id).delete(synchronize_session=False)
+    db.query(YeuCauDatLaiMatKhau).filter(
+        YeuCauDatLaiMatKhau.ten_dang_nhap == n.ten_dang_nhap).delete(
+        synchronize_session=False)
+
+    # 2. Ban nhap cua rieng ho: xoa
+    xoa_sach_cau_hoi(db, ma_nhap)
+
+    # 3. Hoc lieu chung: giu, chi xoa ten
+    for cot in (CauHoi.nguoi_dong_gop_id, CauHoi.nguoi_duyet_id):
+        db.query(CauHoi).filter(cot == n.id).update(
+            {cot: None}, synchronize_session=False)
+    db.query(DeThi).filter(DeThi.nguoi_tao_id == n.id).update(
+        {DeThi.nguoi_tao_id: None}, synchronize_session=False)
+
+    ten = n.ten_dang_nhap
+    db.delete(n)
+    db.commit()
+    print(f"[quan tri] {nd.ten_dang_nhap} da xoa tai khoan {ten}")
+    return {"thong_bao": f"Đã xóa tài khoản {ten} cùng "
+                         f"{len(ma_bai)} lượt làm bài và "
+                         f"{len(ma_nhap)} câu hỏi chưa duyệt"}
+
+
 @app.post("/api/nguoi-dung/{nguoi_dung_id}/mo-khoa-dong-gop")
 def mo_khoa_dong_gop(nguoi_dung_id: int,
                      nd: NguoiDung = Depends(yeu_cau_giang_vien),

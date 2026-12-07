@@ -2572,11 +2572,30 @@ async function taiNguoiDung() {
         <button class="phu nho" onclick="hopThoaiDatLaiMatKhau(${n.id},'${thoat(n.ten_dang_nhap)}')"
                 title="Đặt mật khẩu mới cho người này">Mật khẩu</button>
         <button class="phu nho" onclick="doiKhoa(${n.id})">${n.khoa ? 'Mở khóa' : 'Khóa'}</button>
+        ${n.id !== (toi && toi.id)
+          ? `<button class="do nho" onclick="xoaNguoiDung(${n.id}, '${thoat(n.ten_dang_nhap)}')"
+                     title="Xóa hẳn tài khoản và mọi dữ liệu cá nhân">Xóa</button>` : ''}
         ${(n.khoa_dong_gop || n.khoa_bao_cao)
           ? `<button class="phu nho" onclick="moKhoaDongGop(${n.id})"
                      title="Cho người này gửi câu hỏi và báo cáo trở lại">Mở đóng góp</button>` : ''}
       </td>
     </tr>`).join('')}</tbody></table></div>`;
+}
+
+/* Xoa han mot tai khoan.
+
+   Khoa tai khoan chi chan dang nhap, nguoi do van con tren bang xep
+   hang - khong du de don cac tai khoan thu nghiem. Dung chung duong
+   xoaCoCanhBao nen may chu se bat xac nhan lan hai va noi ro cai gi
+   se mat truoc khi that su xoa. */
+async function xoaNguoiDung(id, ten) {
+  const xong = await xoaCoCanhBao('/api/nguoi-dung/' + id,
+    'Xóa tài khoản ' + ten,
+    'Xóa hẳn tài khoản này? Mọi bài làm, điểm và dữ liệu cá nhân của họ '
+    + 'sẽ mất, và họ biến khỏi bảng xếp hạng.', 'Xóa tài khoản');
+  if (!xong) return;
+  await taiNguoiDung();
+  await lamMoiSoLieu();
 }
 
 /* Mo lai quyen dong gop va bao cao cho mot nguoi hoc.

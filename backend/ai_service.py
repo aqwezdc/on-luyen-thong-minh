@@ -444,10 +444,25 @@ def tra_loi_sinh_vien_dong(cau_hoi: str, tu_lieu: str = "",
 
 
 def _tra_loi_tam(giai_thich_san: str, ly_do: str) -> str:
-    return ("Trợ giảng AI đang bận nên chưa giảng lại được ngay. Dưới đây là "
-            "phần giải thích đã được giảng viên duyệt:\n\n"
-            + giai_thich_san.strip()
-            + "\n\nBạn thử hỏi lại sau ít phút nhé. (" + ly_do + ")")
+    """Ban du phong khi khong goi duoc mo hinh.
+
+    Phan biet hai tinh huong khac han nhau: may chu qua tai thi hoi lai
+    sau vai phut la duoc, con sai khoa thi cho den sang mai cung the.
+    Noi "dang ban" cho ca hai la lua nguoi hoc ngoi doi mot thu khong
+    bao gio toi.
+    """
+    loi_cau_hinh = "không hợp lệ" in ly_do or "cấu hình" in ly_do
+    if loi_cau_hinh:
+        mo = ("Trợ giảng AI chưa dùng được do máy chủ chưa cấu hình đúng "
+              "khóa AI. Dưới đây là phần giải thích đã được giảng viên "
+              "duyệt:")
+        ket = ("\n\nBạn báo giúp giảng viên hoặc quản trị viên nhé, hỏi "
+               "lại ngay bây giờ cũng chưa được. (" + ly_do + ")")
+    else:
+        mo = ("Trợ giảng AI đang bận nên chưa giảng lại được ngay. Dưới "
+              "đây là phần giải thích đã được giảng viên duyệt:")
+        ket = "\n\nBạn thử hỏi lại sau ít phút nhé. (" + ly_do + ")"
+    return mo + "\n\n" + giai_thich_san.strip() + ket
 
 
 def _tra_loi_ngoai_tuyen(giai_thich_san: str) -> str:
@@ -685,7 +700,15 @@ def _giai_thich_loi(loi: Exception) -> str:
         except Exception:
             chi_tiet = (r.text or "")[:200]
 
-    if ma in (401, 403):
+    if ma in (400, 401, 403) and "api key" in (chi_tiet or "").lower():
+        # Google tra 400 kem "API key not valid" khi khoa sai dinh dang
+        # hay bi dan thieu. Day la loi CAU HINH chu khong phai qua tai:
+        # cho bao lau cung khong tu khoi, nen phai noi dung nhu vay.
+        goc = ("Khóa AI trên máy chủ không hợp lệ nên không gọi được mô "
+               "hình. Đây là lỗi cấu hình, chờ thêm cũng không tự hết. "
+               "Quản trị viên cần đặt lại biến GEMINI_API_KEY (chuỗi bắt "
+               "đầu bằng AIza, không kèm dấu nháy hay khoảng trắng).")
+    elif ma in (401, 403):
         goc = ("Khóa API bị từ chối. Kiểm tra lại khóa trong tệp .env, hoặc "
                "lấy khóa mới ở aistudio.google.com/apikey.")
     elif ma == 404:
