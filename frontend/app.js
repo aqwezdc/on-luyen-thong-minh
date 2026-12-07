@@ -3214,7 +3214,7 @@ function hoiVeCau(ma) {
    tieu han muc cua chinh minh va khong con bi gioi han.
 
    Khoa duoc ma hoa o may chu va KHONG BAO GIO duoc gui nguoc ve day,
-   nen o man hinh nay chi hien duoc dang rut gon kieu AIza…efgh.
+   nen o man hinh nay chi hien duoc dang rut gon kieu AQ.Ab…efgh.
    ================================================================== */
 async function taiHanMucAI() {
   const o = document.getElementById('oHanMucAI');
@@ -3260,8 +3260,10 @@ async function taiHanMucAI() {
           bằng tài khoản Google của bạn.</li>
           <li>Bấm nút <b>Create API key</b> (Tạo khóa API). Nếu được hỏi chọn
           dự án, cứ chọn dự án có sẵn hoặc tạo mới, tên gì cũng được.</li>
-          <li>Google hiện ra một chuỗi bắt đầu bằng <code>AIza…</code>. Bấm biểu
-          tượng sao chép bên cạnh.</li>
+          <li>Google hiện ra một chuỗi bắt đầu bằng <code>AQ.…</code> (khóa cấp
+          từ tháng 5/2026) hoặc <code>AIza…</code> (khóa cũ). Bấm <b>Copy key</b>
+          để lấy chuỗi đầy đủ — đừng bôi đen chuỗi rút gọn trong bảng danh sách,
+          vì chuỗi đó bị cắt bớt nên dán vào sẽ không dùng được.</li>
           <li>Quay lại đây, dán vào ô bên dưới rồi bấm <b>Lưu khóa</b>.</li>
         </ol>
         <p class="nho-xam"><b>Vài điều nên biết.</b> Khóa này miễn phí và Google
@@ -3277,7 +3279,8 @@ async function taiHanMucAI() {
           <div class="o-nhap">
             <label for="oKhoaAI">Dán khóa Gemini vào đây</label>
             <input type="password" id="oKhoaAI" autocomplete="off"
-                   placeholder="AIza…" minlength="20" maxlength="200" required>
+                   placeholder="AQ.… hoặc AIza…" minlength="20"
+                   maxlength="200" required>
           </div>
         </div>
         <div class="hang-nut sat"><button type="submit">Lưu khóa</button></div>

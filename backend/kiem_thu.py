@@ -2113,7 +2113,11 @@ _th.Thread(target=_may.serve_forever, daemon=True).start()
 _post_that = _ai.requests.post
 
 
+_da_gui = {}
+
+
 def _post_ve_may_gia(url=None, **tham_so):
+    _da_gui.update(tham_so)
     return _post_that(url="http://127.0.0.1:8098/", **tham_so)
 
 
@@ -2125,6 +2129,17 @@ with _mock.patch.object(_ai, "_khoa_gemini", lambda *a, **k: "khoa-gia"), \
 _may.shutdown()
 kiem("chu tieng Viet tu dong du lieu khong bi hong ma",
      _chu == "".join(_MANH), _chu[:40])
+
+# Khoa dang moi cua Google (chuoi bat dau bang "AQ.") chi duoc chap nhan
+# khi di trong header. Gan vao ?key= thi may chu tra 400 "API key not
+# valid" - trong nhu khoa sai, that ra la dat sai cho. Hai bai nay giu
+# cho khong ai vo tinh doi nguoc lai.
+kiem("khoa AI di trong header x-goog-api-key",
+     (_da_gui.get("headers") or {}).get("x-goog-api-key") == "khoa-gia",
+     str(_da_gui.get("headers")))
+kiem("khoa AI khong bi gan vao duong dan dang ?key=",
+     "key" not in (_da_gui.get("params") or {}),
+     str(_da_gui.get("params")))
 
 print(f"\n{'=' * 46}")
 print(f"  KET QUA: {_dat} dat / {_loi} loi")

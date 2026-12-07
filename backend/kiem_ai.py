@@ -46,7 +46,8 @@ def main():
     # --- 1. Khoa co goi duoc khong, va goi duoc nhung mo hinh nao ---
     print("\n[1] Hoi Google xem khoa nay dung duoc nhung mo hinh nao...")
     try:
-        r = requests.get(f"{GOC}/models", params={"key": khoa}, timeout=30)
+        r = requests.get(f"{GOC}/models",
+                         headers={"x-goog-api-key": khoa}, timeout=30)
     except Exception as loi:
         print(f"  KHONG KET NOI DUOC toi Google: {loi}")
         print("  Kiem tra mang, tuong lua, hoac proxy cua may.")
@@ -96,7 +97,7 @@ def main():
         try:
             kq = requests.post(
                 f"{GOC}/models/{ten}:generateContent",
-                params={"key": khoa},
+                headers={"x-goog-api-key": khoa},
                 json={"contents": [{"parts": [{"text": "Tra loi dung mot tu: OK"}]}],
                       "generationConfig": {"maxOutputTokens": 20}},
                 timeout=30)
