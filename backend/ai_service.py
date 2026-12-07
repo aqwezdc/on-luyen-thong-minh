@@ -415,7 +415,25 @@ def tra_loi_sinh_vien_dong(cau_hoi: str, tu_lieu: str = "",
                               "maxOutputTokens": GIOI_HAN_CHU}},
         TIMEOUT_TRO_GIANG, stream=True, nhanh=True)
 
-    for dong in r.iter_lines(decode_unicode=True):
+    # TU GIAI MA LAY, KHONG NHO THU VIEN DOAN.
+    #
+    # Google tra ve header "Content-Type: text/event-stream" KHONG kem
+    # charset. Gap text/* ma khong noi charset, thu vien requests mac dinh
+    # ISO-8859-1 (dung theo chuan HTTP cu), nen moi chu tieng Viet bi doc
+    # thanh rac kieu "Quyá»n sá» há»¯u".
+    #
+    # Dat r.encoding = "utf-8" cung chua duoc: do la BAO cho requests
+    # doan lai, van la di nho nguoi khac lam, va con tuy phien ban thu
+    # vien lan phien ban Python tren may chu (o day la 3.14, khac may
+    # minh). Nen lay thang byte tho roi tu giai ma - khong con cho nao
+    # de doan sai nua.
+    #
+    # Cat dong theo byte la an toan: trong UTF-8, byte xuong dong 0x0A
+    # khong bao gio nam giua mot ky tu nhieu byte, nen khong the cat
+    # doi mot chu tieng Viet.
+    for dong_byte in r.iter_lines(decode_unicode=False):
+        dong = (dong_byte.decode("utf-8", "replace")
+                if isinstance(dong_byte, bytes) else dong_byte)
         # Han chot cho CA vong doc. timeout cua requests chi tinh cho
         # tung lan doc mot: mo hinh nho giot moi vai giay mot chu thi
         # dong hô do khong bao gio chay het, va nguoi hoc ngoi cho vai
@@ -438,10 +456,25 @@ def tra_loi_sinh_vien_dong(cau_hoi: str, tu_lieu: str = "",
 
 
 def _tra_loi_tam(giai_thich_san: str, ly_do: str) -> str:
-    return ("Trợ giảng AI đang bận nên chưa giảng lại được ngay. Dưới đây là "
-            "phần giải thích đã được giảng viên duyệt:\n\n"
-            + giai_thich_san.strip()
-            + "\n\nBạn thử hỏi lại sau ít phút nhé. (" + ly_do + ")")
+    """Ban du phong khi khong goi duoc mo hinh.
+
+    Phan biet hai tinh huong khac han nhau: may chu qua tai thi hoi lai
+    sau vai phut la duoc, con sai khoa thi cho den sang mai cung the.
+    Noi "dang ban" cho ca hai la lua nguoi hoc ngoi doi mot thu khong
+    bao gio toi.
+    """
+    loi_cau_hinh = "không hợp lệ" in ly_do or "cấu hình" in ly_do
+    if loi_cau_hinh:
+        mo = ("Trợ giảng AI chưa dùng được do máy chủ chưa cấu hình đúng "
+              "khóa AI. Dưới đây là phần giải thích đã được giảng viên "
+              "duyệt:")
+        ket = ("\n\nBạn báo giúp giảng viên hoặc quản trị viên nhé, hỏi "
+               "lại ngay bây giờ cũng chưa được. (" + ly_do + ")")
+    else:
+        mo = ("Trợ giảng AI đang bận nên chưa giảng lại được ngay. Dưới "
+              "đây là phần giải thích đã được giảng viên duyệt:")
+        ket = "\n\nBạn thử hỏi lại sau ít phút nhé. (" + ly_do + ")"
+    return mo + "\n\n" + giai_thich_san.strip() + ket
 
 
 def _tra_loi_ngoai_tuyen(giai_thich_san: str) -> str:
@@ -486,8 +519,16 @@ def _goi_gemini_lan_luot(duong_dan: str, khoa: str, than: dict,
                 nhanh=nhanh, khong_thu_lai=con_duong_lui,
                 url=(f"https://generativelanguage.googleapis.com/v1beta/"
                      f"models/{ten}:{duong_dan}"),
-                params=({"key": khoa, "alt": "sse"} if stream
-                        else {"key": khoa}),
+                # Khoa PHAI di trong header "x-goog-api-key", khong duoc
+                # gan vao duoi dang ?key=. Tu thang Nam 2026 Google doi
+                # sang khoa dang moi (chuoi bat dau bang "AQ.", dai 53
+                # ky tu, goi la auth key). Dang khoa cu "AIza..." thi gui
+                # kieu nao cung duoc, nhung khoa moi gan vao query thi
+                # may chu tra ve 400 "API key not valid" - dung chuoi
+                # khoa that su nhung sai cho dat. Header thi ca hai dang
+                # deu chay, nen chi dung mot duong nay cho chac.
+                headers={"x-goog-api-key": khoa},
+                params=({"alt": "sse"} if stream else None),
                 json=than, timeout=cho, stream=stream)
             _mo_hinh_dung_duoc = ten
             return r, ten
@@ -569,6 +610,63 @@ def doc_chu_tu_anh(du_lieu_anh: bytes, kieu_anh: str,
     return chu
 
 
+MAU_SO_TRUNG = """Bạn là trợ lý kiểm duyệt của một ngân hàng câu hỏi trắc nghiệm.
+
+Nhiệm vụ DUY NHẤT: xác định hai câu hỏi dưới đây có kiểm tra CÙNG MỘT
+kiến thức hay không, tức là một sinh viên trả lời đúng câu này thì gần
+như chắc chắn trả lời đúng câu kia.
+
+Hai câu được coi là TRÙNG khi chúng hỏi cùng một điều, dù diễn đạt khác
+nhau. Hai câu KHÁC NHAU khi chúng hỏi hai điều khác nhau, kể cả khi cùng
+nằm trong một chủ đề và dùng nhiều từ giống nhau.
+
+Trả lời theo đúng khuôn sau, không thêm gì khác:
+KET_LUAN: TRUNG hoặc KHAC
+LY_DO: một câu ngắn bằng tiếng Việt, tối đa 30 từ
+
+CÂU A:
+{cau_a}
+
+CÂU B:
+{cau_b}
+"""
+
+
+def so_hai_cau_trung(cau_a: str, cau_b: str, khoa_rieng: str = "") -> dict:
+    """Hoi mo hinh xem hai cau hoi co trung y nhau khong.
+
+    Chi duoc goi khi giang vien chu dong bam, va chi cho nhung cap ma
+    thuat toan da thay gan giong. Khong goi tu dong luc nguoi dung gui
+    cau hoi: lam vay la bat ho cho vai giay moi lan bam gui, va an vao
+    dung cai han muc ma tro giang dang can.
+    """
+    if che_do_hien_tai(khoa_rieng) != "gemini":
+        raise RuntimeError(
+            "Chức năng này cần mô hình AI. Hiện hệ thống đang chạy ở chế "
+            "độ ngoại tuyến nên bạn tự đối chiếu hai câu giúp nhé.")
+    try:
+        r, _ten = _goi_gemini_lan_luot(
+            "generateContent", _khoa_gemini(khoa_rieng),
+            {"contents": [{"parts": [{"text": MAU_SO_TRUNG.format(
+                cau_a=cau_a[:1500], cau_b=cau_b[:1500])}]}],
+             "generationConfig": {"temperature": 0.0,
+                                  "maxOutputTokens": 200}},
+            TIMEOUT_TRO_GIANG)
+    except Exception as loi:
+        raise RuntimeError(_giai_thich_loi(loi)) from loi
+
+    chu = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    ket = "KHONG_RO"
+    ly_do = ""
+    for dong in chu.splitlines():
+        d = dong.strip()
+        if d.upper().startswith("KET_LUAN:"):
+            ket = "TRUNG" if "TRUNG" in d.upper().split(":", 1)[1] else "KHAC"
+        elif d.upper().startswith("LY_DO:"):
+            ly_do = d.split(":", 1)[1].strip()
+    return {"ket_luan": ket, "ly_do": ly_do or chu[:200]}
+
+
 # Google thinh thoang tra 503 "high demand" trong vai giay roi lai binh
 # thuong. Neu hong mot phat la bo cuoc thi dung hom bao ve gap nghen la
 # man hinh hien loi do. Thu lai vai lan, cach quang tang dan.
@@ -622,7 +720,16 @@ def _giai_thich_loi(loi: Exception) -> str:
         except Exception:
             chi_tiet = (r.text or "")[:200]
 
-    if ma in (401, 403):
+    if ma in (400, 401, 403) and "api key" in (chi_tiet or "").lower():
+        # Google tra 400 kem "API key not valid" khi khoa sai dinh dang
+        # hay bi dan thieu. Day la loi CAU HINH chu khong phai qua tai:
+        # cho bao lau cung khong tu khoi, nen phai noi dung nhu vay.
+        goc = ("Khóa AI trên máy chủ không hợp lệ nên không gọi được mô "
+               "hình. Đây là lỗi cấu hình, chờ thêm cũng không tự hết. "
+               "Quản trị viên cần đặt lại biến GEMINI_API_KEY (chuỗi lấy "
+               "từ Google AI Studio, bắt đầu bằng AQ. hoặc AIza, dán "
+               "nguyên vẹn không kèm dấu nháy hay khoảng trắng).")
+    elif ma in (401, 403):
         goc = ("Khóa API bị từ chối. Kiểm tra lại khóa trong tệp .env, hoặc "
                "lấy khóa mới ở aistudio.google.com/apikey.")
     elif ma == 404:
